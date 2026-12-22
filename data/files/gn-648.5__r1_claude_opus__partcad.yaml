@@ -1,0 +1,17 @@
+# Auto-generated PartCAD package manifest (OpenPartLib / Library team)
+name: /joints/gn-648.5
+desc: "GN 648.5 Rod End Bearings, Stainless Steel, Tapped Type (JW Winco / Ganter) (GN 648.5) — Clean-room parametric FreeCAD 1.1 mini-assembly"
+partcad: ">=0.7.0"
+manufacturable: false
+metadata:
+  standard: "GN 648.5"
+  datasheet_url: ""
+  cad_kernel: "FreeCAD 1.1 (PartDesign + Spreadsheet + Assembly)"
+  license: "CC-BY-4.0 (clean-room geometry from factual dimensions)"
+parts:
+  model_NH:
+    type: freecad
+    path: model_NH.FCStd
+  model_WH_WK:
+    type: freecad
+    path: model_WH_WK.FCStd

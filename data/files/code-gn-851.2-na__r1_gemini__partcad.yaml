@@ -1,0 +1,17 @@
+# Auto-generated PartCAD package manifest (OpenPartLib / Library team)
+name: /clamps/code-gn-851.2-na
+desc: "{'code': 'GN 851.2', 'name': 'Horizontal Latch Type Toggle Clamps, Steel, with Vertical Mounting Base', 'manufacturer': 'JW Winco / Ganter (Speedy Block OEM)', 'ordering_template': 'GN 851.2-<Size>-<Type>', 'example_order_code': 'GN 851.2-160-T4', 'evidence': "inputs/pdf_pages/page-1.png header ('GN 851.2 | Horizontal Latch Type Toggle Clamps | Steel, with Vertical Mounting Base', JW Winco & Speedy Block logos) and 'How to order: GN 851.2-160-T4'; inputs/catalog_page.txt lines 1-3, 150-227."} ({'code': 'GN 851.2', 'na) — Clean-room parametric FreeCAD 1.1 mini-assembly"
+partcad: ">=0.7.0"
+manufacturable: false
+metadata:
+  standard: "{'code': 'GN 851.2', 'na"
+  datasheet_url: ""
+  cad_kernel: "FreeCAD 1.1 (PartDesign + Spreadsheet + Assembly)"
+  license: "CC-BY-4.0 (clean-room geometry from factual dimensions)"
+parts:
+  model:
+    type: freecad
+    path: model.FCStd
+  model_T:
+    type: freecad
+    path: model_T.FCStd

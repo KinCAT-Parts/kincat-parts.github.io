@@ -1,0 +1,14 @@
+# Auto-generated PartCAD package manifest (OpenPartLib / Library team)
+name: /clamps/gn-820
+desc: "Horizontal Acting Toggle Clamps GN 820 (GN 820) — Clean-room parametric FreeCAD 1.1 mini-assembly"
+partcad: ">=0.7.0"
+manufacturable: false
+metadata:
+  standard: "GN 820"
+  datasheet_url: "https://www.jwwinco.com/en-us/products/2.4-Tensioning-with-clamping-mechanisms/Toggle-clamps/GN-820-Steel-Horizontal-Acting-Toggle-Clamps-with-Horizontal-Mounting-Base"
+  cad_kernel: "FreeCAD 1.1 (PartDesign + Spreadsheet + Assembly)"
+  license: "CC-BY-4.0 (clean-room geometry from factual dimensions)"
+parts:
+  model:
+    type: freecad
+    path: model.FCStd

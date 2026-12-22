@@ -1,0 +1,14 @@
+# Auto-generated PartCAD package manifest (OpenPartLib / Library team)
+name: /hinges/gn-2295
+desc: "Triple Leaf Hinges GN 2295 (GN 2295) — Clean-room parametric FreeCAD 1.1 mini-assembly"
+partcad: ">=0.7.0"
+manufacturable: false
+metadata:
+  standard: "GN 2295"
+  datasheet_url: "https://www.jwwinco.com/en-us/products/3.3-Hinging-latching-locking-of-doors-and-covers/Hinges/GN-2295-Aluminum-Triple-Leaf-Hinges-for-Aluminum-Profiles-Panel-Elements"
+  cad_kernel: "FreeCAD 1.1 (PartDesign + Spreadsheet + Assembly)"
+  license: "CC-BY-4.0 (clean-room geometry from factual dimensions)"
+parts:
+  model:
+    type: freecad
+    path: model.FCStd

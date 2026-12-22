@@ -1,0 +1,14 @@
+# Auto-generated PartCAD package manifest (OpenPartLib / Library team)
+name: /hinges/gn-437.3
+desc: "Hinges GN 437.3 (GN 437.3) — Clean-room parametric FreeCAD 1.1 mini-assembly"
+partcad: ">=0.7.0"
+manufacturable: false
+metadata:
+  standard: "GN 437.3"
+  datasheet_url: "https://www.jwwinco.com/en-us/products/3.3-Hinging-latching-locking-of-doors-and-covers/Hinges-with-Spring-Loaded-Return/GN-437.3-Zinc-Die-Cast-Hinges-with-Spring-Loaded-Return"
+  cad_kernel: "FreeCAD 1.1 (PartDesign + Spreadsheet + Assembly)"
+  license: "CC-BY-4.0 (clean-room geometry from factual dimensions)"
+parts:
+  model:
+    type: freecad
+    path: model.FCStd

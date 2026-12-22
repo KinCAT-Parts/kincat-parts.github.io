@@ -1,0 +1,23 @@
+# Auto-generated PartCAD package manifest (OpenPartLib / Library team)
+name: /levers/gn-702
+desc: "GN 702 (GN 702) — Clean-room parametric FreeCAD 1.1 mini-assembly"
+partcad: ">=0.7.0"
+manufacturable: false
+metadata:
+  standard: "GN 702"
+  datasheet_url: "None"
+  cad_kernel: "FreeCAD 1.1 (PartDesign + Spreadsheet + Assembly)"
+  license: "CC-BY-4.0 (clean-room geometry from factual dimensions)"
+parts:
+  model:
+    type: freecad
+    path: model.FCStd
+  model_A:
+    type: freecad
+    path: model_A.FCStd
+  model_B:
+    type: freecad
+    path: model_B.FCStd
+  model_C:
+    type: freecad
+    path: model_C.FCStd

@@ -1,0 +1,17 @@
+# Auto-generated PartCAD package manifest (OpenPartLib / Library team)
+name: /clamps/gn-851.2
+desc: "GN 851.2 (GN 851.2) — Clean-room parametric FreeCAD 1.1 mini-assembly"
+partcad: ">=0.7.0"
+manufacturable: false
+metadata:
+  standard: "GN 851.2"
+  datasheet_url: "None"
+  cad_kernel: "FreeCAD 1.1 (PartDesign + Spreadsheet + Assembly)"
+  license: "CC-BY-4.0 (clean-room geometry from factual dimensions)"
+parts:
+  model_T:
+    type: freecad
+    path: model_T.FCStd
+  model_T4:
+    type: freecad
+    path: model_T4.FCStd

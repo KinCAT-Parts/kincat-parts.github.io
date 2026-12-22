@@ -1,0 +1,17 @@
+# Auto-generated PartCAD package manifest (OpenPartLib / Library team)
+name: /joints/gn-648.1
+desc: "Rod End Bearings GN 648.1 (GN 648.1) — Clean-room parametric FreeCAD 1.1 mini-assembly"
+partcad: ">=0.7.0"
+manufacturable: false
+metadata:
+  standard: "GN 648.1"
+  datasheet_url: "https://www.jwwinco.com/en-us/products/3.6-Moving-Transferring-Connecting-with-Joints-Couplings-and-Gears/Ball-joint-heads/GN-648.1-Steel-Zinc-Plated-Rod-End-Bearings-Tapped-Type"
+  cad_kernel: "FreeCAD 1.1 (PartDesign + Spreadsheet + Assembly)"
+  license: "CC-BY-4.0 (clean-room geometry from factual dimensions)"
+parts:
+  model_N:
+    type: freecad
+    path: model_N.FCStd
+  model_W:
+    type: freecad
+    path: model_W.FCStd

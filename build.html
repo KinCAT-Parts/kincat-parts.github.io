@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Build a part in your browser · KinCAT</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="app.css">
+<script src="vendor/three.min.js"></script>
+<style>
+.bw{max-width:1280px;margin:0 auto;padding:20px 24px 60px;display:grid;grid-template-columns:minmax(340px,440px) 1fr;gap:20px}
+@media (max-width:900px){.bw{grid-template-columns:1fr}}
+.bw .card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:14px;box-shadow:var(--shadow)}
+.bw h3{margin:0 0 6px;font-size:14px;display:flex;align-items:center;gap:8px}
+.bw h3 .n{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--acc-soft);color:var(--acc);font-size:11.5px}
+.bw p{margin:4px 0 10px}
+.bw textarea{width:100%;min-height:220px;resize:vertical;background:var(--surface2);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:10px;font:12px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;tab-size:2}
+.bw input[type=text]{width:100%;padding:7px 10px;border-radius:8px}
+.bw .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.bw button.pri{background:var(--acc);border-color:var(--acc);color:var(--surface);padding:6px 14px;border-radius:8px;font-weight:600}
+.bw button.pri:hover{filter:brightness(1.08)}
+.bw button.sec{padding:6px 12px;border-radius:8px}
+#stage{position:relative;height:520px;border-radius:12px;overflow:hidden;background:radial-gradient(ellipse at 50% 35%,var(--surface) 0%,var(--view) 100%);border:1px solid var(--line)}
+#stage canvas{display:block;width:100%;height:100%}
+#stage .empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--mut);padding:30px}
+#stage .hud{position:absolute;left:12px;bottom:10px;font-size:11.5px;color:var(--mut)}
+.ctl{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin:12px 2px}
+.ctl label{display:flex;gap:8px;align-items:center}
+.ctl input[type=range]{width:200px}
+#msg{white-space:pre-wrap;font:12px/1.45 ui-monospace,Menlo,monospace;border-radius:8px;padding:10px;margin-top:10px}
+#msg.err{background:rgba(179,38,30,.09);color:var(--bad)}
+#msg.ok{background:rgba(42,122,63,.1);color:var(--ok)}
+#msg.info{background:var(--surface2);color:var(--mut)}
+.checks .q{border-top:1px solid var(--line);padding:10px 0}
+.checks .q:first-child{border-top:0}
+.checks .ai{color:var(--mut);font-size:12px;margin:2px 0 6px}
+.checks .yn{display:flex;gap:6px}
+.checks .yn button{border-radius:999px;padding:3px 12px}
+.checks textarea{min-height:0;height:34px;margin-top:6px;font-family:inherit}
+.facts dt{font-weight:600;margin-top:6px}.facts dd{margin:0 0 0 0;color:var(--mut)}
+.pill{display:inline-block;border-radius:999px;background:var(--surface2);padding:1px 9px;font-size:11.5px;margin:2px 4px 2px 0}
+.swatch{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+</style>
+</head><body>
+<header class="topbar">
+  <a href="./" class="small" style="white-space:nowrap">&larr; All parts</a>
+  <div class="title"><h1>Build a part in your browser</h1><span class="small mut ell">No install: for ChatGPT, Claude.ai and other chat apps</span></div>
+  <div class="tools"><button id="b-theme" class="iconbtn" title="Switch color theme"></button></div>
+</header>
+<main class="bw">
+  <div>
+    <div class="card">
+      <h3><span class="n">1</span>Ask your chat app</h3>
+      <p class="mut">Type the part (name, number, manufacturer or link), then paste the prompt into ChatGPT, Claude.ai or any chat that can browse the web.</p>
+      <input type="text" id="what" placeholder="e.g. GN 131.3 hinge, or a product page link">
+      <div class="row" style="margin-top:8px"><button class="pri" id="b-prompt">Copy prompt</button><span class="small mut" id="prompt-note"></span></div>
+    </div>
+    <div class="card">
+      <h3><span class="n">2</span>Paste the script it gives you</h3>
+      <p class="mut">The chat replies with one block of code. Paste it here and press Build. It runs only in this browser tab. If it fails, copy the error back to the chat.</p>
+      <textarea id="code" spellcheck="false" placeholder="const part = { family: ..., sizes: [...], joints: [...], checks: [...] };&#10;function build(r, p) { ... }"></textarea>
+      <div class="row" style="margin-top:8px">
+        <button class="pri" id="b-build">Build</button>
+        <button class="sec" id="b-example">Load example</button>
+        <button class="sec" id="b-copyerr" hidden>Copy error for the chat</button>
+      </div>
+      <div id="msg" class="info" hidden></div>
+    </div>
+    <div class="card" id="c-check" hidden>
+      <h3><span class="n">3</span>Check it against the drawing</h3>
+      <p class="mut">Open the manufacturer's drawing next to the model. Answer each question by looking, not by trusting the AI. You don't need CAD experience.</p>
+      <div class="checks" id="checks"></div>
+    </div>
+    <div class="card" id="c-submit" hidden>
+      <h3><span class="n">4</span>Share it</h3>
+      <p class="mut">Sends the script, the model files (STEP, STL), a picture and your answers. No vendor drawings are sent. It's published right away; anyone can comment on it or improve it.</p>
+      <input type="text" id="who" placeholder="Your name (optional)">
+      <div class="row" style="margin-top:8px"><button class="pri" id="b-submit">Submit to the library</button><button class="sec" id="b-step">Download STEP</button><button class="sec" id="b-stl">Download STL</button></div>
+      <div id="smsg" class="small" style="margin-top:8px"></div>
+    </div>
+  </div>
+  <div>
+    <div id="stage"><div class="empty" id="empty"><div><b>Nothing built yet</b><br><span class="small">Paste a script and press Build, or try “Load example”.<br>The first build downloads the CAD kernel (about 23 MB), then it is cached.</span></div></div><div class="hud" id="hud" hidden>Drag to rotate · right-drag to pan · scroll to zoom · double-click to fit</div></div>
+    <div class="ctl" id="ctl" hidden>
+      <label>Size <select id="size"></select></label>
+      <span id="jctl"></span>
+      <label><input type="checkbox" id="edges" checked> Edges</label>
+    </div>
+    <div class="card" id="c-facts" hidden><h3 id="ftitle">Part</h3><div id="facts" class="facts small"></div></div>
+  </div>
+</main>
+<script src="common.js"></script>
+<script src="build.js"></script>
+</body></html>

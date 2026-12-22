@@ -1,0 +1,17 @@
+# Auto-generated PartCAD package manifest (OpenPartLib / Library team)
+name: /levers/gn-300.5
+desc: "Adjustable Levers GN 300.5 (GN 300.5) — Clean-room parametric FreeCAD 1.1 mini-assembly"
+partcad: ">=0.7.0"
+manufacturable: false
+metadata:
+  standard: "GN 300.5"
+  datasheet_url: "https://www.jwwinco.com/en-us/products/2.1-Clamping-assembly-onoff-switching-via-levers/Adjustable-hand-levers-tension-levers/GN-300.5-Stainless-Steel-Adjustable-Levers-Matte-Shot-Blasted-Finish-Tapped-or-Plain-Bore-Type"
+  cad_kernel: "FreeCAD 1.1 (PartDesign + Spreadsheet + Assembly)"
+  license: "CC-BY-4.0 (clean-room geometry from factual dimensions)"
+parts:
+  model_AS:
+    type: freecad
+    path: model_AS.FCStd
+  model_IS:
+    type: freecad
+    path: model_IS.FCStd

@@ -1,0 +1,17 @@
+# Auto-generated PartCAD package manifest (OpenPartLib / Library team)
+name: /levers/gn-133.1
+desc: "Two-Way Linear Actuator Connectors GN 133.1 (GN 133.1) — Clean-room parametric FreeCAD 1.1 mini-assembly"
+partcad: ">=0.7.0"
+manufacturable: false
+metadata:
+  standard: "GN 133.1"
+  datasheet_url: "https://www.jwwinco.com/en-us/products/3.8-Adjusting-Conveying-Moving-with-Telescopic-Slides-Guides-Spindles-and-Ball-Rollers/Linear-actuators-Linear-actuator-connectors/GN-133.1-Aluminum-Two-Way-Linear-Actuator-Connectors-for-One-Axis-System"
+  cad_kernel: "FreeCAD 1.1 (PartDesign + Spreadsheet + Assembly)"
+  license: "CC-BY-4.0 (clean-room geometry from factual dimensions)"
+parts:
+  model_B:
+    type: freecad
+    path: model_B.FCStd
+  model_G:
+    type: freecad
+    path: model_G.FCStd

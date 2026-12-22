@@ -1,0 +1,17 @@
+# Auto-generated PartCAD package manifest (OpenPartLib / Library team)
+name: /joints/gn-509.5
+desc: "Ball Transfer Units GN 509.5 (GN 509.5) — Clean-room parametric FreeCAD 1.1 mini-assembly"
+partcad: ">=0.7.0"
+manufacturable: false
+metadata:
+  standard: "GN 509.5"
+  datasheet_url: "https://www.jwwinco.com/en-us/products/3.8-Adjusting-Conveying-Moving-with-Telescopic-Slides-Guides-Spindles-and-Ball-Rollers/Ball-Transfer-Units/GN-509.5-Steel-Stainless-Steel-Ball-Transfer-Units-with-Threaded-Stud"
+  cad_kernel: "FreeCAD 1.1 (PartDesign + Spreadsheet + Assembly)"
+  license: "CC-BY-4.0 (clean-room geometry from factual dimensions)"
+parts:
+  model_A:
+    type: freecad
+    path: model_A.FCStd
+  model_B:
+    type: freecad
+    path: model_B.FCStd

@@ -1,0 +1,14 @@
+# Auto-generated PartCAD package manifest (OpenPartLib / Library team)
+name: /hinges/en-157
+desc: "Hinges EN 157 (EN 157) — Clean-room parametric FreeCAD 1.1 mini-assembly"
+partcad: ">=0.7.0"
+manufacturable: false
+metadata:
+  standard: "EN 157"
+  datasheet_url: "https://www.jwwinco.com/en-us/products/3.3-Hinging-latching-locking-of-doors-and-covers/Hinges/EN-157-Technopolymer-Plastic-Hinges"
+  cad_kernel: "FreeCAD 1.1 (PartDesign + Spreadsheet + Assembly)"
+  license: "CC-BY-4.0 (clean-room geometry from factual dimensions)"
+parts:
+  model:
+    type: freecad
+    path: model.FCStd

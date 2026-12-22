@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My contributions · KinCAT</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="app.css">
+<style>
+.me{max-width:860px;margin:0 auto;padding:26px 20px 80px}
+.me h2{font-size:20px;margin:0 0 4px}
+.me .card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:16px 0}
+.me .card h3{margin:0 0 4px;font-size:15px}
+.me label.f{display:block;margin:12px 0 0;font-size:12.5px;color:var(--mut)}
+.me label.f input[type=text],.me label.f input[type=email]{display:block;width:100%;margin-top:4px;padding:8px 10px;border-radius:8px;font-size:14px}
+.me .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.me button.pri{background:var(--acc);border-color:var(--acc);color:var(--surface);padding:7px 14px;border-radius:8px;font-weight:600}
+.me .tok{font:12px ui-monospace,Menlo,monospace;background:var(--surface2);padding:6px 9px;border-radius:7px;word-break:break-all}
+.me .sub{border-top:1px solid var(--line);padding:14px 0;display:grid;grid-template-columns:84px 1fr;gap:14px}
+.me .sub:first-of-type{border-top:0}
+.me .sub img{width:84px;height:84px;object-fit:contain;background:var(--view);border-radius:8px}
+.me .st{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border-radius:5px;padding:2px 8px;margin-right:6px}
+.st.approved{background:rgba(42,122,63,.14);color:var(--ok)}.st.community{background:rgba(183,121,31,.14);color:#b7791f}
+.st.changes_requested{background:rgba(179,38,30,.12);color:var(--bad)}.st.hidden{background:var(--surface2);color:var(--mut)}.st.draft{background:var(--surface2);color:var(--mut)}
+.me .fb{margin-top:8px;border-left:3px solid var(--bad);background:rgba(179,38,30,.06);padding:8px 12px;border-radius:0 8px 8px 0;font-size:13px}
+.me .fb.approve{border-color:var(--ok);background:rgba(42,122,63,.07)}
+.me .ev{font-size:12px;color:var(--mut);margin-top:6px}
+.me pre{white-space:pre-wrap;font-size:11.5px}
+</style>
+</head><body>
+<header class="topbar">
+  <a href="./" class="small" style="white-space:nowrap">&larr; All parts</a>
+  <div class="title"><h1>My contributions</h1></div>
+  <div class="tools"><button id="b-theme" class="iconbtn" title="Switch color theme"></button></div>
+</header>
+<main class="me">
+  <h2>Your contributor account</h2>
+  <p class="mut">No password: this browser holds a private key that proves which parts are yours. Add your name and email so we can tell you when someone comments on or improves your parts. Your email is never shown publicly.</p>
+  <div class="card" id="acct"></div>
+  <h2 style="margin-top:28px">Your parts</h2>
+  <p class="mut">Parts you submitted from this browser, or from any AI that used your contributor token.</p>
+  <div class="card" id="subs"><span class="mut">Loading…</span></div>
+  <div class="card">
+    <h3>Use another device or browser</h3>
+    <p class="small mut">Your private key lives in this browser. Copy it to another browser to keep the same account there. Keep it secret: anyone with it can act as you.</p>
+    <div class="row"><button id="b-show">Show my private key</button><button id="b-use">Use a key from another browser</button></div>
+    <div id="keybox" class="small" style="margin-top:10px"></div>
+  </div>
+</main>
+<script src="common.js"></script>
+<script>
+(function () {
+  const $ = (id) => document.getElementById(id), esc = OL.esc;
+  OL.wireTheme($('b-theme'));
+  const LS = {get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} }};
+  const key = () => { let k = LS.get('ol-key'); if (!k) { const a = new Uint8Array(32); crypto.getRandomValues(a); k = 'plk_' + btoa(String.fromCharCode(...a)).replace(/[+/=]/g, (c) => ({'+': '-', '/': '_', '=': ''})[c]); LS.set('ol-key', k); } return k; };
+  const post = (path, body) => fetch(OL.API + path, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)}).then((r) => r.json().then((d) => r.ok ? d : Promise.reject(new Error(d.error || 'HTTP ' + r.status))));
+
+  let acc = null;
+  function promptText() {
+    const t = LS.get('ol-token');
+    return OL.addPrompt('');
+  }
+  function renderAcct(msg) {
+    const t = LS.get('ol-token');
+    $('acct').innerHTML = `
+      <h3>${acc ? 'Signed up' + (acc.name ? ' as ' + esc(acc.name) : '') : 'Sign up (optional, 10 seconds)'}${acc && acc.handle ? ` <span class="mut" style="font-weight:400" title="Your public handle tells you apart from people with the same name">@${esc(acc.handle)}</span>` : ''}</h3>
+      <label class="f">Name shown on your parts and comments<input type="text" id="a-name" value="${esc(acc && acc.name || '')}" placeholder="e.g. Jane Doe or your lab"></label>
+      <label class="f">Email for notifications (private)<input type="email" id="a-email" value="${esc(acc && acc.email || '')}" placeholder="you@example.com"></label>
+      <label class="small" style="display:flex;gap:6px;align-items:center;margin-top:10px"><input type="checkbox" id="a-notify" ${!acc || acc.notify !== false ? 'checked' : ''}> Email me when someone comments on or improves my parts, or they're verified</label>
+      <div class="row"><button class="pri" id="a-save">${acc ? 'Save' : 'Create my account'}</button><span class="small" id="a-msg">${msg || ''}</span></div>
+      ${acc && t ? `<div style="margin-top:16px"><b class="small">Your contributor token</b>
+        <p class="small mut" style="margin:2px 0 6px">The prompts on this site now include it automatically, so parts your AI builds (in any chat or sandbox) are linked to you. It can only submit and update your parts.</p>
+        <div class="tok">${esc(t)}</div>
+        <div class="row"><button id="a-copyp" class="on">Copy a prompt with my token</button><button id="a-rotate" class="ghost">Make a new token</button></div></div>`
+      : acc ? `<div class="row"><span class="small mut">This browser doesn't have your token.</span><button id="a-rotate">Get a token</button></div>` : ''}`;
+    $('a-save').onclick = async () => {
+      $('a-msg').textContent = 'Saving…';
+      try {
+        const r = await post('/account', {key: key(), name: $('a-name').value, email: $('a-email').value, notify: $('a-notify').checked});
+        acc = r.account; if (r.token) LS.set('ol-token', r.token);
+        renderAcct('<span class="ok">Saved.</span>');
+      } catch (e) { $('a-msg').innerHTML = `<span class="bad">${esc(e.message)}</span>`; }
+    };
+    const rot = $('a-rotate'); if (rot) rot.onclick = async () => { if (t && !confirm('Make a new token? Prompts already pasted into AIs with the old token will stop linking parts to you.')) return; const r = await post('/account', {key: key(), rotate: true}); acc = r.account; if (r.token) LS.set('ol-token', r.token); renderAcct('<span class="ok">New token ready.</span>'); };
+    const cp = $('a-copyp'); if (cp) cp.onclick = () => OL.copyText(promptText(), cp);
+  }
+
+  const STAT = {approved: 'Verified', community: 'Community', changes_requested: 'Community', hidden: 'Removed'};
+  const when = (t) => { try { return new Date(t).toLocaleString(undefined, {month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'}); } catch (e) { return ''; } };
+  async function loadSubs() {
+    try {
+      const d = await post('/mine', {key: key(), token: LS.get('ol-token') || ''});
+      const subs = d.submissions || [];
+      $('subs').innerHTML = subs.length ? subs.map((s) => {
+        const vs = s.versions || [], lv = vs[vs.length - 1] || {};
+        const mine = (s.my_versions || []).map((v) => 'v' + v).join(', ');
+        return `
+        <div class="sub" id="${esc(s.id)}">
+          ${s.images && s.images[0] ? `<img src="${esc(s.images[0].url)}" crossorigin="anonymous" data-key-white alt="">` : '<div></div>'}
+          <div><div><span class="st ${esc(s.status === 'changes_requested' ? 'community' : s.status)}">${esc(STAT[s.status] || s.status)}</span><b><a href="c.html?id=${encodeURIComponent(s.id)}">${esc(s.family)}</a></b> <span class="small mut">latest v${s.version || 1} by ${esc(lv.contributor || s.contributor)} · ${esc(when(lv.at || s.updated_at || s.submitted_at))}</span></div>
+            <div class="ev">${mine ? `Your versions: ${esc(mine)}` : ''}${s.n_comments ? ` · ${s.n_comments} ${s.n_comments === 1 ? 'comment' : 'comments'}${s.open_comments ? `, <b class="warn">${s.open_comments} open</b>` : ''}` : ' · no comments yet'}</div>
+            ${s.open_comments ? `<details class="small" style="margin-top:6px"><summary>Ask your AI to fix the open comments</summary><pre>${esc(OL.improvePrompt(s.id, s.family))}</pre></details>` : ''}
+            <div class="ev"><a href="c.html?id=${encodeURIComponent(s.id)}">Open the part page</a> · <a href="c.html?id=${encodeURIComponent(s.id)}#history">history</a></div></div></div>`; }).join('')
+        : '<span class="mut">No parts yet. Use “Add a part” on the library page or Ask AI, and paste the prompt into your AI.</span>';
+      OL.unwhiteAll($('subs'));
+      if (location.hash) { const el = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (el) el.scrollIntoView(); }
+    } catch (e) { $('subs').innerHTML = `<span class="bad">Couldn't load: ${esc(e.message)}</span>`; }
+  }
+  $('b-show').onclick = () => { $('keybox').innerHTML = `<div class="tok">${esc(key())}</div><div class="row"><button id="k-copy">Copy</button></div>`; $('k-copy').onclick = (e) => OL.copyText(key(), e.target); };
+  $('b-use').onclick = () => { const k = prompt('Paste the private key (plk_…) from your other browser:'); if (k && /^plk_[A-Za-z0-9_-]{20,}$/.test(k.trim())) { LS.set('ol-key', k.trim()); try { localStorage.removeItem('ol-token'); } catch (e) {} location.reload(); } else if (k) alert('That does not look like a private key.'); };
+
+  post('/account', {key: key()}).then((r) => { acc = r.account; renderAcct(); }).catch(() => renderAcct());
+  loadSubs();
+})();
+</script>
+</body></html>

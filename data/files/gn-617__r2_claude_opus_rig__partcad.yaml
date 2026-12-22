@@ -1,0 +1,23 @@
+# Auto-generated PartCAD package manifest (OpenPartLib / Library team)
+name: /plungers/gn-617
+desc: "Indexing Plungers GN 617 (GN 617) — Clean-room parametric FreeCAD 1.1 mini-assembly"
+partcad: ">=0.7.0"
+manufacturable: false
+metadata:
+  standard: "GN 617"
+  datasheet_url: "https://www.jwwinco.com/en-us/products/3.1-Indexing-locking-blocking-with-pins-and-ball-shaped-elements/Indexing-plungers/GN-617-Steel-Indexing-Plunger-Non-Lock-Out"
+  cad_kernel: "FreeCAD 1.1 (PartDesign + Spreadsheet + Assembly)"
+  license: "CC-BY-4.0 (clean-room geometry from factual dimensions)"
+parts:
+  model:
+    type: freecad
+    path: model.FCStd
+  model_AK:
+    type: freecad
+    path: model_AK.FCStd
+  model_G:
+    type: freecad
+    path: model_G.FCStd
+  model_GK:
+    type: freecad
+    path: model_GK.FCStd

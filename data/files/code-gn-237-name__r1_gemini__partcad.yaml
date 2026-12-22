@@ -1,0 +1,17 @@
+# Auto-generated PartCAD package manifest (OpenPartLib / Library team)
+name: /hinges/code-gn-237-name
+desc: "{'code': 'GN 237', 'name': 'Hinges (Zinc Die-Cast / Stainless Steel / Aluminum, Countersunk Thru-Holes or Threaded Stud Type)', 'manufacturer': 'JW Winco / Otto Ganter GmbH & Co. KG', 'series_scope': 'Square-leaf universal butt/surface-mount hinges (l1 x l2 = 30x30, 40x40, 50x50, 60x60 mm)', 'evidence': "pdf_pages/page-1.png title block ('GN 237 | Hinges | Zinc Die-Cast / Stainless Steel / Aluminum') and Metric table; catalog_page.txt lines 1-6 ('Hinges GN 237')."} ({'code': 'GN 237', 'name) — Clean-room parametric FreeCAD 1.1 mini-assembly"
+partcad: ">=0.7.0"
+manufacturable: false
+metadata:
+  standard: "{'code': 'GN 237', 'name"
+  datasheet_url: ""
+  cad_kernel: "FreeCAD 1.1 (PartDesign + Spreadsheet + Assembly)"
+  license: "CC-BY-4.0 (clean-room geometry from factual dimensions)"
+parts:
+  model:
+    type: freecad
+    path: model.FCStd
+  model_C:
+    type: freecad
+    path: model_C.FCStd

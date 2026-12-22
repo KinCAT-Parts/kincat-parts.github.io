@@ -1,0 +1,23 @@
+# Auto-generated PartCAD package manifest (OpenPartLib / Library team)
+name: /clamps/gn-810
+desc: "Vertical Acting Toggle Clamps GN 810 (GN 810) — Clean-room parametric FreeCAD 1.1 mini-assembly"
+partcad: ">=0.7.0"
+manufacturable: false
+metadata:
+  standard: "GN 810"
+  datasheet_url: "https://www.jwwinco.com/en-us/products/2.4-Tensioning-with-clamping-mechanisms/Toggle-clamps/GN-810-Stainless-Steel-Vertical-Acting-Toggle-Clamps-with-Horizontal-Mounting-Base"
+  cad_kernel: "FreeCAD 1.1 (PartDesign + Spreadsheet + Assembly)"
+  license: "CC-BY-4.0 (clean-room geometry from factual dimensions)"
+parts:
+  model:
+    type: freecad
+    path: model.FCStd
+  model_A:
+    type: freecad
+    path: model_A.FCStd
+  model_C:
+    type: freecad
+    path: model_C.FCStd
+  model_E:
+    type: freecad
+    path: model_E.FCStd

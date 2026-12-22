@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Model comparison · KinCAT</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="app.css">
+<script src="vendor/three.min.js"></script>
+<style>
+.cmpw{max-width:1500px;margin:0 auto;padding:14px 18px 80px}
+.cmpw .intro{font-size:13.5px;color:var(--mut);max-width:900px;margin:4px 0 14px}
+.cmpw .bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);display:flex;flex-direction:column;min-width:0}
+.card.best{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.card h3{font-size:14px;margin:0;padding:10px 12px 2px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.card .who{font-size:12px;color:var(--mut);padding:0 12px 8px}
+.card .st{position:relative;height:300px;background:var(--view);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.card .st .vp{position:absolute;inset:0}
+.card .nums{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:8px 12px;font-size:12px;text-align:center}
+.card .nums b{display:block;font-size:16px}
+.card .mos{padding:2px 12px 8px;font-size:12px}
+.card .mos .r{display:flex;gap:4px;flex-wrap:wrap;align-items:center;margin:3px 0}
+.card .mos .r .l{min-width:64px;font-weight:600}
+.card .mos button{font-size:11px;padding:2px 7px}
+.card .note{font-size:12.5px;padding:8px 12px 12px;border-top:1px solid var(--line);margin-top:auto}
+.card .note a{font-size:12px}
+table.sum{border-collapse:collapse;font-size:13px;margin:18px 0 6px;width:100%;max-width:1000px}
+table.sum th,table.sum td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}
+table.sum td.n{text-align:right;font-variant-numeric:tabular-nums}
+</style>
+</head><body>
+<header class="topbar">
+  <a href="./" class="small" style="white-space:nowrap">&larr; All parts</a>
+  <div class="title"><h1>Same part, six AI builds</h1><span class="small mut ell">pilot comparison · Carr Lane PHRP pull-ring hand retractable plunger</span></div>
+  <div class="tools"><button id="b-theme" class="iconbtn" title="Switch color theme"></button></div>
+</header>
+<div class="cmpw">
+  <p class="intro">Each agent got the same prompt (contribute.md, "build this part from scratch from the maker's drawing") in its own empty folder, at high effort. Every build was then re-checked by us with <code>partkit check</code>. Drag any view to turn all six together; the buttons move each build to its named positions.</p>
+  <div class="bar"><label><input type="checkbox" id="link" checked> Turn all views together</label><button id="iso" class="small">Reset views</button><button id="rest" class="small">All at rest</button></div>
+  <div class="grid" id="grid"></div>
+  <table class="sum" id="sum"></table>
+  <p class="small mut">Catalog dims = the lettered dimensions B, C, D, E, F, H from the Carr Lane table, checked for the three thread sizes (Opus 5.5 reads its rows differently, so it is checked on 36). Effort was set in the tool, not reported by the model.</p>
+</div>
+<script src="common.js"></script>
+<script src="viewer.js"></script>
+<script>
+(async function () {
+  const $ = id => document.getElementById(id), esc = OL.esc;
+  OL.wireTheme($('b-theme'), () => window.V3 && V3.touch());
+  const B = 'cmp/phrp/';
+  const RUNS = [
+    {d: 'user-gpt-6.3-astra', name: 'GPT-6.3-Astra', who: 'first run · Codex', pieces: 6, motions: 3, dims: '18/18', lines: 154, best: true,
+     note: 'Most faithful: ring stands upright at rest, nylon thread-lock patch on the thread, ring folds flat both ways.'},
+    {d: 'gpt-6.3-astra', name: 'GPT-6.3-Astra', who: 'blind rerun · Codex · high · ~195k tokens', pieces: 13, motions: 3, dims: '18/18', lines: 213,
+     note: 'Same design as the first run, so the result repeats. The spring is modelled in sections, hence 13 pieces.'},
+    {d: 'gemini-helium', name: 'Gemini Helium', who: 'Antigravity CLI · high · about 18 min', pieces: 5, motions: 3, dims: '18/18', lines: 465,
+     note: 'Very close to the top builds: ring upright at rest, thread-lock patch, split ring. The lock motion combines the pull and the turn.'},
+    {d: 'gpt-6-astra', name: 'GPT-6-Astra', who: 'Codex · high', pieces: 5, motions: 3, dims: '18/18', lines: 180,
+     note: 'Close to the drawing, but no thread-lock patch.'},
+    {d: 'gpt-6.2-sol', name: 'GPT-6.2-Sol', who: 'Codex · high', pieces: 5, motions: 2, dims: '18/18', lines: 253,
+     note: 'Ring lies flat at rest, which is wrong for this part; pull and lock merged into one motion.'},
+    {d: 'opus-5.5', name: 'Claude Opus 5.5', who: 'Claude Code · high · about 10 min', pieces: 4, motions: 3, dims: '36/36', lines: 158,
+     note: 'Runner-up: correct motion and dimensions, plainer geometry (no patch, simpler knob). Fastest by far.'},
+  ];
+  $('grid').innerHTML = RUNS.map((r, i) => `<div class="card${r.best ? ' best' : ''}">
+    <h3>${esc(r.name)}${r.best ? ' <span class="chip ok">most faithful</span>' : ''}</h3><div class="who">${esc(r.who)}</div>
+    <div class="st"><div class="vp" id="vp${i}"></div></div>
+    <div class="nums"><div><b>${r.pieces}</b>pieces</div><div><b>${r.motions}</b>motions</div><div><b>0</b>clashes</div><div><b>${r.dims}</b>dims</div></div>
+    <div class="mos" id="mo${i}"></div>
+    <div class="note">${esc(r.note)}<br><a href="${B + r.d}/part.py" target="_blank">part.py (${r.lines} lines)</a></div></div>`).join('');
+  $('sum').innerHTML = '<tr><th>Build</th><th>Sizes built</th><th>Clashes</th><th>Jumps</th><th>Pieces</th><th>Motions</th><th>Catalog dims</th></tr>' +
+    RUNS.map(r => `<tr><td>${esc(r.name)} <span class="mut">${esc(r.who.split(' · ')[0])}</span></td><td class="n">6 of 6</td><td class="n">0</td><td class="n">0</td><td class="n">${r.pieces}</td><td class="n">${r.motions}</td><td class="n">${r.dims}</td></tr>`).join('');
+  if (!window.THREE || !V3.init()) return;
+  const vs = [], mos = [];
+  for (let i = 0; i < RUNS.length; i++) {
+    const r = RUNS[i];
+    const mj = await (await fetch(B + r.d + '/viewer.json')).json(); mj.mesh = new URL(B + r.d + '/viewer.bin', location.href).href;
+    const v = await V3.create($('vp' + i), mj, {}); V3.setView(v, [1, -1, 1], [0, 0, 1], {iso: true}); if (i === 0) V3.tools(v); vs.push(v);
+    const ms = (mj.motions || []).filter(m => m.frames && m.frames.length > 1); mos.push(ms);
+    $('mo' + i).innerHTML = ms.map((m, k) => `<div class="r"><span class="l">${esc(m.label)}</span>${Object.entries(m.states || {}).map(([s, val]) => `<button class="ghost" data-k="${k}" data-v="${val}">${esc(s)}</button>`).join('')}<button data-play="${k}" title="Play">▶</button></div>`).join('');
+    const rest = m => (m.lo <= 0 && m.hi >= 0 ? 0 : m.lo);
+    const set = (k, val) => { ms.forEach((m, j) => { if (j !== k) V3.setPose(v, m, rest(m)); }); V3.setPose(v, ms[k], +val); V3.touch(); };
+    $('mo' + i).querySelectorAll('[data-v]').forEach(b => b.onclick = () => set(+b.dataset.k, b.dataset.v));
+    $('mo' + i).querySelectorAll('[data-play]').forEach(b => b.onclick = () => {
+      const m = ms[+b.dataset.play], t0 = performance.now(), T = 2600;
+      const step = t => { const u = Math.min(1, (t - t0) / T), w = 0.5 - 0.5 * Math.cos(2 * Math.PI * u); set(+b.dataset.play, rest(m) + (m.hi === rest(m) ? m.lo - rest(m) : m.hi - rest(m)) * w); if (u < 1) requestAnimationFrame(step); };
+      requestAnimationFrame(step);
+    });
+    v._rest = () => ms.forEach(m => V3.setPose(v, m, rest(m)));
+  }
+  $('link').onchange = e => { V3.S.linked = e.target.checked; };
+  $('iso').onclick = () => vs.forEach(v => { V3.setView(v, [1, -1, 1], [0, 0, 1], {iso: true}); V3.fit(v); });
+  $('rest').onclick = () => { vs.forEach(v => v._rest()); V3.touch(); };
+})();
+</script>
+</body></html>

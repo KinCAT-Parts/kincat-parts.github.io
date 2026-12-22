@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Assemblies · KinCAT</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="app.css">
+<style>
+.aw{max-width:1180px;margin:0 auto;padding:18px 18px 80px}
+.aw .intro{max-width:720px;color:var(--mut);font-size:14px;margin:2px 0 18px;line-height:1.5}
+.ag{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.ac{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;color:var(--fg);display:flex;flex-direction:column}
+.ac:hover{border-color:var(--acc);text-decoration:none}
+.ac .im{height:190px;background:radial-gradient(ellipse at 50% 40%,var(--surface) 0%,var(--view) 100%);display:flex;align-items:center;justify-content:center}
+.ac .im img{max-width:92%;max-height:92%;object-fit:contain}
+.ac .bd{padding:10px 12px 12px;display:grid;gap:4px}
+.ac .bd b{font-size:14px}
+.ac .bd p{margin:0;font-size:12.5px;color:var(--mut);line-height:1.45;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.ac .bd .m{font-size:11.5px;color:var(--mut)}
+.empty{padding:40px;text-align:center;color:var(--mut);border:1px dashed var(--line);border-radius:12px}
+.how{margin-top:26px;max-width:720px;font-size:13px}
+</style></head><body>
+<header class="topbar">
+  <a href="./" class="small" style="white-space:nowrap">&larr; All parts</a>
+  <div class="title"><h1>Assemblies</h1><span class="chip" title="New and still experimental">Beta</span><span class="small mut ell">things people built from the library's parts</span></div>
+  <div class="tools"><button id="b-theme" class="iconbtn" title="Switch color theme"></button></div>
+</header>
+<main class="aw">
+  <p class="intro">Drawers, gates, jigs and other things people built with library parts and their AI agent. Open one to work it, explode it, or follow its building steps.</p>
+  <div class="ag" id="grid"><div class="mut small">Loading…</div></div>
+  <div class="how">
+    <h3 style="font-size:14px;margin:0 0 4px">Build your own</h3>
+    <p class="small mut" style="margin:0 0 8px">Describe what you want to make in <a href="./?ai=1">Ask AI</a>: it plans the parts list and gives you a prompt for your agent. Or paste this straight into Claude Code, Codex or Gemini CLI:</p>
+    <div id="prompt"></div>
+  </div>
+</main>
+<script src="common.js"></script>
+<script>
+(async function () {
+  const $ = id => document.getElementById(id), esc = OL.esc;
+  OL.wireTheme($('b-theme'));
+  $('prompt').innerHTML = OL.codeBlock('Prompt for your AI agent', `Read ${OL.LIB}/assemble.md and follow it to build: <describe what you want to make, its size and what it should do>.` + OL.tokenTail(), 'ap');
+  OL.wireCopy($('prompt'));
+  let d = {submissions: []}; try { d = await OL.apiGet('/submissions'); } catch (e) {}
+  const as = (d.submissions || []).filter(s => s.kind === 'assembly' && s.status !== 'hidden');
+  $('grid').innerHTML = as.length ? as.map(s => {
+    const v = (s.versions || [])[s.versions.length - 1] || {}, img = (v.images || s.images || [])[0];
+    return `<a class="ac" href="c.html?id=${encodeURIComponent(s.id)}"><div class="im">${img ? `<img src="${esc(img.url)}" crossorigin="anonymous" data-key-white alt="">` : ''}</div>
+      <div class="bd"><b>${esc(s.family)}</b><p>${esc(s.why || s.title || '')}</p>
+      <span class="m">${s.n_pieces ? s.n_pieces + ' pieces · ' : ''}${(s.bom || []).length} BOM lines · by ${esc(s.contributor || 'Anonymous')} · ${esc(OL.ago(s.updated_at || s.submitted_at))}</span></div></a>`;
+  }).join('') : '<div class="empty">Nothing here yet. Be the first: build something below.</div>';
+  OL.unwhiteAll && OL.unwhiteAll($('grid'));
+})();
+</script>
+</body></html>

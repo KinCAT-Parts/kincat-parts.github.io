@@ -1,0 +1,23 @@
+# Auto-generated PartCAD package manifest (OpenPartLib / Library team)
+name: /clamps/code-gn-810-name
+desc: "{'code': 'GN 810', 'name': 'Vertical Acting Toggle Clamps (Steel / Stainless Steel, with Horizontal Mounting Base)', 'ordering_formats': ['GN 810-<Size>-<Type> (Steel, e.g., GN 810-75-E)', 'GN 810-<Size>-<Type>-NI (Stainless Steel AISI 304, e.g., GN 810-75-A-NI)'], 'evidence': "pdf_pages/page-1.png title block and 'How to order (Steel)' / 'How to order (Stainless steel)' boxes; catalog_page.txt lines 1, 1060-1071."} ({'code': 'GN 810', 'name) — Clean-room parametric FreeCAD 1.1 mini-assembly"
+partcad: ">=0.7.0"
+manufacturable: false
+metadata:
+  standard: "{'code': 'GN 810', 'name"
+  datasheet_url: ""
+  cad_kernel: "FreeCAD 1.1 (PartDesign + Spreadsheet + Assembly)"
+  license: "CC-BY-4.0 (clean-room geometry from factual dimensions)"
+parts:
+  model:
+    type: freecad
+    path: model.FCStd
+  model_A:
+    type: freecad
+    path: model_A.FCStd
+  model_C:
+    type: freecad
+    path: model_C.FCStd
+  model_E:
+    type: freecad
+    path: model_E.FCStd

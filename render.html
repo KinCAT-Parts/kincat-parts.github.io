@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Thumbnail Renderer</title>
+<script src="vendor/three.min.js"></script>
+</head><body>
+<!-- Build-time helper: build_library_site.py opens this page in headless Chrome to render 360x240 3D thumbnails via V3.snapshot. -->
+<pre id="out"></pre>
+<script src="common.js"></script>
+<script src="viewer.js"></script>
+<script>
+(async function () {
+  const jobs = await OL.json(new URLSearchParams(location.search).get('jobs')), out = {};
+  for (const j of jobs) {
+    try {
+      const mj = await OL.json('data/' + j.model);
+      out[j.slug] = {png: await V3.snapshot(mj, {w: 360, h: 240, bg: 'transparent', d: [1, -1, 1], u: [0, 0, 1], iso: true})};
+    } catch (e) {
+      out[j.slug] = {error: String((e && e.message) || e)};
+    }
+  }
+  document.getElementById('out').textContent = JSON.stringify(out);
+  document.title = 'done';
+})();
+</script></body></html>

@@ -1,0 +1,29 @@
+# Auto-generated PartCAD package manifest (OpenPartLib / Library team)
+name: /plungers/code-gn-617-name
+desc: "{'code': 'GN 617', 'name': 'Indexing Plungers (Steel / Stainless Steel, Non Lock-Out)', 'manufacturer': 'JW Winco / Otto Ganter GmbH & Co. KG', 'evidence': "pdf_pages/page-1.png header ('GN 617 | Indexing Plungers | Steel / Stainless Steel, Non Lock-Out', 'JW WINCO A Ganter Company') and catalog_page.txt line 1 ('Indexing Plungers GN 617')."} ({'code': 'GN 617', 'name) — Clean-room parametric FreeCAD 1.1 mini-assembly"
+partcad: ">=0.7.0"
+manufacturable: false
+metadata:
+  standard: "{'code': 'GN 617', 'name"
+  datasheet_url: ""
+  cad_kernel: "FreeCAD 1.1 (PartDesign + Spreadsheet + Assembly)"
+  license: "CC-BY-4.0 (clean-room geometry from factual dimensions)"
+parts:
+  model:
+    type: freecad
+    path: model.FCStd
+  model_AK:
+    type: freecad
+    path: model_AK.FCStd
+  model_AKN:
+    type: freecad
+    path: model_AKN.FCStd
+  model_AN:
+    type: freecad
+    path: model_AN.FCStd
+  model_G:
+    type: freecad
+    path: model_G.FCStd
+  model_GK:
+    type: freecad
+    path: model_GK.FCStd

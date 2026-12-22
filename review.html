@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Activity · KinCAT</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="app.css">
+<style>
+.act{max-width:1180px;margin:0 auto;padding:18px 18px 80px;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:900px){.act{grid-template-columns:1fr}}
+.act h2{font-size:15px;margin:0 0 8px}
+.act .box{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;box-shadow:var(--shadow);min-width:0}
+.act .tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px}
+.act .tabs button .n{color:var(--mut);margin-left:4px}
+.row{display:grid;grid-template-columns:64px 1fr auto;gap:12px;padding:10px 0;border-top:1px solid var(--line);align-items:center}
+.row:first-of-type{border-top:0}
+.row img{width:64px;height:50px;object-fit:contain;background:var(--view);border-radius:6px}
+.row .t{font-size:13.5px}.row .m{font-size:12px;color:var(--mut);margin-top:2px}
+.row .acts{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+.row .acts button{font-size:11.5px}
+.cmt{padding:9px 0;border-top:1px solid var(--line);font-size:12.5px}
+.cmt:first-of-type{border-top:0}
+.cmt .b{white-space:pre-wrap;margin-top:2px}
+.gate{max-width:520px;margin:60px auto;padding:0 18px}
+.gate input{width:100%;padding:8px 10px;border-radius:8px;margin:8px 0}
+</style>
+</head><body>
+<header class="topbar">
+  <a href="./" class="small" style="white-space:nowrap">&larr; All parts</a>
+  <div class="title"><h1>Activity</h1><span class="small mut ell">maintainer view</span></div>
+  <div class="tools"><button id="b-theme" class="iconbtn" title="Switch color theme"></button></div>
+</header>
+<div id="root"></div>
+<script src="common.js"></script>
+<script>
+(async function () {
+  const $ = id => document.getElementById(id), esc = OL.esc;
+  OL.wireTheme($('b-theme'));
+  const root = $('root');
+  const KEY = OL.adminKey();
+  if (!KEY) {
+    root.innerHTML = `<div class="gate"><h2>Maintainer key</h2><p class="mut small">Parts, versions and comments are public on each part's page. This view adds verify / remove controls and shows removed parts. It needs the maintainer key; it's kept in this browser only.</p>
+      <input type="password" id="k" placeholder="Maintainer key"><button class="on" id="go">Continue</button></div>`;
+    $('go').onclick = () => { try { localStorage.setItem('ol-admin', $('k').value.trim()); } catch (e) {} location.reload(); };
+    return;
+  }
+  let tab = 'all', subs = [], comments = [];
+  async function load() {
+    const [a, c] = await Promise.all([OL.apiGet('/submissions'), OL.apiGet('/comments/recent')]);
+    if (!a.admin) { root.innerHTML = '<div class="gate"><p class="bad">That key was not accepted.</p><button id="reset">Enter it again</button></div>'; $('reset').onclick = () => { localStorage.removeItem('ol-admin'); location.reload(); }; return false; }
+    subs = a.submissions || []; comments = c.comments || [];
+    return true;
+  }
+  const TABS = [['all', 'All', s => s.status !== 'hidden'], ['open', 'Open comments', s => s.status !== 'hidden' && s.open_comments], ['community', 'Not verified yet', s => s.status === 'community' || s.status === 'changes_requested'],
+    ['verified', 'Verified', s => s.status === 'approved'], ['hidden', 'Removed', s => s.status === 'hidden']];
+  function render() {
+    const f = TABS.find(t => t[0] === tab)[2];
+    const list = subs.filter(f).sort((a, b) => String(b.updated_at || b.submitted_at).localeCompare(String(a.updated_at || a.submitted_at)));
+    const fam = Object.fromEntries(subs.map(s => [s.id, s.family]));
+    root.innerHTML = `<div class="act">
+      <div class="box"><h2>Parts</h2>
+        <div class="tabs">${TABS.map(([k, l, fn]) => `<button data-t="${k}" class="${tab === k ? 'on' : ''}">${l}<span class="n">${subs.filter(fn).length}</span></button>`).join('')}</div>
+        ${list.map(s => { const vs = s.versions || [], lv = vs[vs.length - 1] || {}; const img = (s.images || [])[0]; return `<div class="row">
+          ${img ? `<img src="${esc(img.url)}" crossorigin="anonymous" data-key-white alt="">` : '<span></span>'}
+          <div><div class="t"><a href="c.html?id=${encodeURIComponent(s.id)}"><b>${esc(s.family)}</b></a> ${s.status === 'approved' ? `<span class="chip ok">✓ verified v${s.verified_version || ''}</span>` : s.status === 'hidden' ? '<span class="chip bad">removed</span>' : '<span class="chip acc">community</span>'} <span class="chip">v${s.version || 1}</span>${s.open_comments ? ` <span class="chip warn">${s.open_comments} open</span>` : ''}</div>
+            <div class="m">${esc(lv.contributor || s.contributor)} · ${esc(OL.ago(lv.at || s.updated_at || s.submitted_at))}${lv.model ? ' · ' + esc(lv.model) : ''}${s.verification ? ' · ' + esc(s.verification) : ''}${lv.note ? ' · “' + esc(lv.note) + '”' : ''}</div></div>
+          <div class="acts">${s.status === 'hidden' ? `<button data-a="unhide" data-id="${esc(s.id)}">Restore</button>` : `${s.status !== 'approved' || s.verified_version !== s.version ? `<button data-a="verify" data-id="${esc(s.id)}" data-v="${s.version}" class="on">Verify v${s.version}</button>` : `<button data-a="unverify" data-id="${esc(s.id)}">Unverify</button>`}<button data-a="hide" data-id="${esc(s.id)}">Remove</button>`}</div>
+        </div>`; }).join('') || '<p class="mut small">Nothing here.</p>'}
+      </div>
+      <div class="box"><h2>Recent comments</h2>
+        ${comments.map(c => `<div class="cmt"><div><b>${esc(c.name || 'Anonymous')}</b>${c.maintainer ? ' <span class="chip acc">maintainer</span>' : ''} on ${c.sub_id.startsWith('core:') ? `<a href="part.html?part=${encodeURIComponent(c.sub_id.slice(5))}#discussion">${esc(c.sub_id.slice(5).toUpperCase())}</a> <span class="chip">core</span>` : `<a href="c.html?id=${encodeURIComponent(c.sub_id)}">${esc(fam[c.sub_id] || c.sub_id)}</a>`} <span class="mut">${c.sub_id.startsWith('core:') ? '' : 'v' + c.version + ' · '}${esc(OL.ago(c.at))}</span> ${c.resolved_in ? `<span class="chip ok">fixed in v${c.resolved_in}</span>` : '<span class="chip warn">open</span>'}${c.hidden ? ' <span class="chip bad">hidden</span>' : ''}</div><div class="b">${esc(c.body)}</div></div>`).join('') || '<p class="mut small">No comments yet.</p>'}
+      </div></div>`;
+    OL.unwhiteAll(root);
+    root.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { tab = b.dataset.t; render(); });
+    root.querySelectorAll('[data-a]').forEach(b => b.onclick = async () => {
+      if (b.dataset.a === 'hide' && !confirm('Remove this part from the library? You can restore it later.')) return;
+      b.disabled = true;
+      const r = await OL.apiPost('/moderate', {id: b.dataset.id, action: b.dataset.a, version: +b.dataset.v || undefined});
+      if (r.error) { alert(r.error); b.disabled = false; return; }
+      await load(); render();
+    });
+  }
+  if (await load()) render();
+})();
+</script>
+</body></html>

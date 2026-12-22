@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Part Viewer — Open Hardware Library</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="app.css">
+<script src="vendor/three.min.js"></script>
+</head><body class="part">
+<header class="topbar">
+  <a href="index.html" id="back" class="small" style="white-space:nowrap">&larr; All parts</a>
+  <div class="title"><span class="ell" id="title">Loading</span><span class="ell small mut" id="meta"></span></div>
+  <div class="tools">
+    <span class="seg"><span class="lbl">Camera</span><button id="b-link" class="on" title="Rotate, pan and zoom all revision viewers together (L)">Linked</button><button id="b-iso" title="Three-quarter isometric view (I)">3/4</button><button id="b-fit" title="Fit every viewer (F)">Fit</button></span>
+    <span class="seg"><span class="lbl">Show</span><button id="b-edges" class="on" title="Draw B-Rep crease edges (E)">Edges</button><button id="b-joints" class="on" title="Draw joint axes, grounded symbols, and range arcs (J)">Joints</button><button id="b-jfixed" hidden title="Also draw Fixed joints">+fixed</button></span>
+    <span class="seg" title="Explode assembly radially from saved pose"><span class="lbl">Explode</span><input type="range" id="s-explode" min="0" max="100" value="0" style="width:68px;margin:0 4px" aria-label="Explode assembly"><span class="small mut" id="v-explode" style="min-width:28px;text-align:right;padding-right:4px;font-variant-numeric:tabular-nums">0%</span></span>
+    <button id="b-theme" class="iconbtn" title="Switch color theme"></button>
+    <button id="b-contrib" title="Comment on this part or have your AI agent post an improved version">Improve this part</button>
+    <button id="b-about" class="ghost" title="About this viewer and keyboard shortcuts">?</button>
+  </div>
+</header>
+<div class="main">
+  <aside class="left" id="left"><div class="tabs" id="ltabs"></div><div id="lbody"></div></aside>
+  <section class="right" id="right"><div class="grid" id="grid"></div>
+    <div class="helpline">Drag to rotate, right-drag or shift-drag to pan, scroll to zoom, double-click to fit, click an X/Y/Z triad tip to snap to that orthographic view.</div>
+  </section>
+</div>
+<div class="pop" id="about" hidden style="position:fixed;top:46px;right:14px">
+  <b>About this 3D CAD viewer</b>
+  <p style="margin:6px 0">Clean-room B-Rep meshes and 36-frame kinematic trajectories exported from each parametric <code>.FCStd</code> file using headless FreeCAD 1.1 and its native Assembly solver. Zero copyrighted vendor STEP or drawing files are stored or served.</p>
+  <b>Keys</b>
+  <p style="margin:6px 0 0"><kbd>I</kbd> 3/4 view · <kbd>F</kbd> fit · <kbd>L</kbd> link cameras · <kbd>E</kbd> edges · <kbd>J</kbd> joints · <kbd>Esc</kbd> close drawer</p>
+</div>
+<div class="backdrop" id="backdrop" hidden></div>
+<div class="drawer" id="drawer" hidden><div class="dh" id="dh"></div><div class="dtabs" id="dtabs"></div><div class="db" id="db"></div></div>
+<script src="common.js"></script>
+<script src="viewer.js"></script>
+<script src="part.js"></script>
+</body></html>

@@ -1,0 +1,14 @@
+# Auto-generated PartCAD package manifest (OpenPartLib / Library team)
+name: /plungers/gn-615.4
+desc: "Spring Plungers GN 615.4 (GN 615.4) — Clean-room parametric FreeCAD 1.1 mini-assembly"
+partcad: ">=0.7.0"
+manufacturable: false
+metadata:
+  standard: "GN 615.4"
+  datasheet_url: "https://www.jwwinco.com/en-us/products/3.1-Indexing-locking-blocking-with-pins-and-ball-shaped-elements/Spring-plungers/GN-615.4-Steel-or-Stainless-Steel-Short-Spring-Plungers-with-nose-pin-with-Hexagon-Socket-Drive"
+  cad_kernel: "FreeCAD 1.1 (PartDesign + Spreadsheet + Assembly)"
+  license: "CC-BY-4.0 (clean-room geometry from factual dimensions)"
+parts:
+  model:
+    type: freecad
+    path: model.FCStd

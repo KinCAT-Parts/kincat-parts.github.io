@@ -1,0 +1,17 @@
+# Auto-generated PartCAD package manifest (OpenPartLib / Library team)
+name: /clamps/gn-851.2
+desc: "Horizontal Latch Type Toggle Clamps GN 851.2 (GN 851.2) — Clean-room parametric FreeCAD 1.1 mini-assembly"
+partcad: ">=0.7.0"
+manufacturable: false
+metadata:
+  standard: "GN 851.2"
+  datasheet_url: "https://www.jwwinco.com/en-us/products/2.4-Tensioning-with-clamping-mechanisms/Toggle-clamps/GN-851.2-Steel-Horizontal-Latch-Type-Toggle-Clamps-with-Vertical-Mounting-Base"
+  cad_kernel: "FreeCAD 1.1 (PartDesign + Spreadsheet + Assembly)"
+  license: "CC-BY-4.0 (clean-room geometry from factual dimensions)"
+parts:
+  model:
+    type: freecad
+    path: model.FCStd
+  model_T:
+    type: freecad
+    path: model_T.FCStd

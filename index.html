@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KinCAT</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="app.css">
+</head><body>
+<header class="topbar">
+  <div class="title"><a href="./" id="home" class="homelink" title="All parts"><h1>KinCAT</h1></a><span class="small mut ell" id="built"></span></div>
+  <div class="tools">
+    <span class="seg">
+      <button id="mode-parts" class="on">Parts</button>
+      <button id="mode-table" hidden>Table</button>
+      <button id="mode-contribute">Contribute</button>
+    </span>
+    <button id="b-theme" class="iconbtn" title="Switch color theme"></button>
+    <a class="iconbtn" id="b-me" href="me.html" title="My contributions and account"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="10" cy="7" r="3.4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M3.5 17c.9-3.2 3.4-4.8 6.5-4.8s5.6 1.6 6.5 4.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></a>
+  </div>
+</header>
+<section class="hero" id="toolbar">
+  <div class="hero-inner">
+    <h2 id="hero-title">Moving parts you can drop into your designs</h2>
+    <p class="mut" id="hero-sub">Hinges, latches, plungers, clamps and more, each with every catalog size and a motion you can play, built by AI agents from manufacturer documents. Anyone can add or improve a part.</p>
+    <div class="searchwrap">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13 13l4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <input type="search" id="q" placeholder="Search parts: try “hinge”, “gn237”, “toggle clamp”, “plunger opus”…" autocomplete="off" spellcheck="false">
+      <kbd>/</kbd>
+    </div>
+    <div class="filters">
+      <label id="lbl-cat"><select id="f-cat" title="Category"><option value="">All categories</option></select></label>
+      <label id="lbl-joint"><select id="f-joint" title="Type of motion"><option value="">Any motion</option></select></label>
+      <label id="lbl-status"><select id="f-status" title="Status"><option value="">Any status</option><option value="community">Community</option><option value="library">Library</option><option value="draft">Draft</option></select></label>
+      <label id="lbl-vendor" hidden><select id="f-vendor" title="Vendor"><option value="">All vendors</option></select></label>
+      <label id="lbl-sort"><select id="sort" title="Sort order"><option value="family">Sort: part number</option><option value="category">Sort: category</option><option value="skus">Sort: most sizes</option><option value="revisions">Sort: most versions</option></select></label>
+      <span class="seg iconseg" id="viewseg" title="How results are shown"><button data-v="grid" title="Grid" aria-label="Grid"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="1.5" y="1.5" width="5.5" height="5.5" rx="1.3" fill="currentColor"/><rect x="9" y="1.5" width="5.5" height="5.5" rx="1.3" fill="currentColor"/><rect x="1.5" y="9" width="5.5" height="5.5" rx="1.3" fill="currentColor"/><rect x="9" y="9" width="5.5" height="5.5" rx="1.3" fill="currentColor"/></svg></button><button data-v="tiles" title="Tiles: compact rows, more per screen" aria-label="Tiles"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><g fill="currentColor"><rect x="1" y="1.5" width="3" height="3" rx=".7"/><rect x="4.8" y="2.3" width="2.6" height="1.4" rx=".7"/><rect x="8.6" y="1.5" width="3" height="3" rx=".7"/><rect x="12.4" y="2.3" width="2.6" height="1.4" rx=".7"/><rect x="1" y="6.5" width="3" height="3" rx=".7"/><rect x="4.8" y="7.3" width="2.6" height="1.4" rx=".7"/><rect x="8.6" y="6.5" width="3" height="3" rx=".7"/><rect x="12.4" y="7.3" width="2.6" height="1.4" rx=".7"/><rect x="1" y="11.5" width="3" height="3" rx=".7"/><rect x="4.8" y="12.3" width="2.6" height="1.4" rx=".7"/><rect x="8.6" y="11.5" width="3" height="3" rx=".7"/><rect x="12.4" y="12.3" width="2.6" height="1.4" rx=".7"/></g></svg></button><button data-v="list" title="List" aria-label="List"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><g fill="currentColor"><rect x="1.5" y="2" width="3" height="3" rx=".8"/><rect x="6" y="2.6" width="8.5" height="1.8" rx=".9"/><rect x="1.5" y="6.5" width="3" height="3" rx=".8"/><rect x="6" y="7.1" width="8.5" height="1.8" rx=".9"/><rect x="1.5" y="11" width="3" height="3" rx=".8"/><rect x="6" y="11.6" width="8.5" height="1.8" rx=".9"/></g></svg></button><button data-v="table" title="Table: every part and its numbers" aria-label="Table"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.4"><rect x="1.5" y="2" width="13" height="12" rx="1.6"/><path d="M1.5 6h13M1.5 10h13M6 6v8"/></g></svg></button></span>
+      <label id="lbl-size" class="sizectl" title="Card size"><svg viewBox="0 0 20 20" width="12" height="12" aria-hidden="true"><rect x="2.5" y="2.5" width="6" height="6" rx="1.4" fill="currentColor"/><rect x="11.5" y="2.5" width="6" height="6" rx="1.4" fill="currentColor"/><rect x="2.5" y="11.5" width="6" height="6" rx="1.4" fill="currentColor"/><rect x="11.5" y="11.5" width="6" height="6" rx="1.4" fill="currentColor"/></svg><input type="range" id="csize" min="170" max="460" step="10" aria-label="Card size"><svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><rect x="2.5" y="2.5" width="15" height="15" rx="2.6" fill="currentColor"/></svg></label>
+    </div>
+    <div class="small mut" id="count"></div>
+  </div>
+</section>
+<div class="cards" id="cards"></div>
+<div class="tablewrap" id="table" hidden></div>
+<div class="contrib" id="contribute" hidden></div>
+<footer class="lowkey small mut"><a href="assemblies.html">Assemblies (beta)</a> people built from these parts · <a href="compare.html">How different AIs build the same part</a></footer>
+<script src="common.js"></script>
+<script src="index.js"></script>
+<script src="assist.js"></script>
+</body></html>
