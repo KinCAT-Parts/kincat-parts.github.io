@@ -31,7 +31,7 @@
 </header>
 <main class="me">
   <h2>Your contributor account</h2>
-  <p class="mut">No password: this browser holds a private key that proves which parts are yours. Add your name and email so we can tell you when someone comments on or improves your parts. Your email is never shown publicly.</p>
+  <p class="mut">No password: this browser holds a private key that proves which parts are yours. Add your name to be credited, and see comments and new versions of your parts below. Email is optional and never shown publicly; email alerts aren't switched on yet.</p>
   <div class="card" id="acct"></div>
   <h2 style="margin-top:28px">Your parts</h2>
   <p class="mut">Parts you submitted from this browser, or from any AI that used your contributor token.</p>
@@ -62,8 +62,8 @@
     $('acct').innerHTML = `
       <h3>${acc ? 'Signed up' + (acc.name ? ' as ' + esc(acc.name) : '') : 'Sign up (optional, 10 seconds)'}${acc && acc.handle ? ` <span class="mut" style="font-weight:400" title="Your public handle tells you apart from people with the same name">@${esc(acc.handle)}</span>` : ''}</h3>
       <label class="f">Name shown on your parts and comments<input type="text" id="a-name" value="${esc(acc && acc.name || '')}" placeholder="e.g. Jane Doe or your lab"></label>
-      <label class="f">Email for notifications (private)<input type="email" id="a-email" value="${esc(acc && acc.email || '')}" placeholder="you@example.com"></label>
-      <label class="small" style="display:flex;gap:6px;align-items:center;margin-top:10px"><input type="checkbox" id="a-notify" ${!acc || acc.notify !== false ? 'checked' : ''}> Email me when someone comments on or improves my parts, or they're verified</label>
+      <label class="f">Email (optional, private)<input type="email" id="a-email" value="${esc(acc && acc.email || '')}" placeholder="you@example.com"></label>
+      <label class="small" style="display:flex;gap:6px;align-items:center;margin-top:10px"><input type="checkbox" id="a-notify" ${!acc || acc.notify !== false ? 'checked' : ''}> When email alerts launch, tell me about comments on and new versions of my parts</label>
       ${acc ? '' : '<p class="small mut" style="margin:10px 0 0">Already added parts? They are remembered by this browser and join your account when you sign up.</p>'}
       <div class="row"><button class="pri" id="a-save">${acc ? 'Save' : 'Create my account'}</button><span class="small" id="a-msg">${msg || ''}</span></div>
       ${acc && t ? `<div style="margin-top:16px"><b class="small">Your contributor token</b>
