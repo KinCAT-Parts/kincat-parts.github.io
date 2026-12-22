@@ -149,7 +149,7 @@
     const w = m.w || {};
     return `<div class="amsg bot${old ? ' old' : ''}"><div class="av">${ICON.spark}</div><div class="bcol"><div class="btext">Nice, let's get <b>${esc([w.vendor, w.part].filter(Boolean).join(' '))}</b> into the library. Paste this into a coding agent, ideally on your computer: Claude Code (or the Code tab in the Claude desktop app), Codex or Gemini CLI. It finds the manufacturer's drawing, builds the part with every size and its motion, checks it, and publishes it here, credited to you. Plain chat apps like Claude.ai or ChatGPT often can't install the CAD tools, so they work less reliably.</div>
       <div class="cblock"><div class="chead"><span>Prompt</span><button class="cpy" title="Copy">${ICON.copy}<span>Copy</span></button></div><pre><code>${esc(m.prompt || '')}</code></pre></div>
-      <div class="small mut" style="margin-top:6px">${OL.tokenTail() ? 'Includes your contributor token, so the part is linked to your account.' : '<a href="me.html">Sign up</a> first to see all your parts in one place and hear about comments on them.'}</div></div></div>`;
+      <div class="small mut" style="margin-top:6px">${'Includes a private token that links the part to you. <a href="me.html">Sign up</a> any time, before or after, to see your parts in one place and hear about comments.'}</div></div></div>`;
   }
   function resultsHTML(d, i) {
     const all = [...(d.library || []).map((x) => card('lib', x, i)), ...(d.community || []).map((x) => card('com', x, i)), ...(d.web || []).map((x, k) => card('web', x, i, k)), ...(d.open || []).map((x) => card('open', x, i))];

@@ -127,9 +127,25 @@ OL.copyText = async function (txt, btn) {
 OL.API = new URLSearchParams(location.search).get('api') || 'https://parts-library-api.danishhumair.workers.dev';
 
 // If the visitor signed up (me.html), prompts carry their contributor token so submissions link to their account.
+// People arriving from the library's old address bring their private key and token along (kept out of the URL afterwards).
+(() => { try {
+  if (!location.hash.startsWith('#ol-import=')) return;
+  const [k, t, h] = location.hash.slice(11).split(',').map(decodeURIComponent);
+  if (/^https:\/\/(www\.)?danishhumair\.com(\/|$)/.test(document.referrer) && /^plk_[A-Za-z0-9_-]{20,}$/.test(k) && !localStorage.getItem('ol-signed')) {
+    const oldK = localStorage.getItem('ol-key'), oldT = localStorage.getItem('ol-token'), signed = /^pct_[A-Za-z0-9_-]{20,}$/.test(t);
+    if (signed || !oldK) localStorage.setItem('ol-key', k);
+    if (signed) {
+      localStorage.setItem('ol-token', t); localStorage.setItem('ol-signed', '1');
+      // Parts already added here as a guest join the account that just arrived.
+      if (oldK || oldT) setTimeout(() => fetch(OL.API + '/account', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({key: k, token: oldT || '', link_key: oldK || ''})}).catch(() => {}), 0);
+    }
+  }
+  history.replaceState(null, '', location.pathname + location.search + (h || ''));
+} catch (e) {} })();
 // Prompts on the page show a masked token; the Copy buttons and Ctrl/Cmd+C put the real one on the clipboard.
 OL.TOKEN_MASK = 'pct_\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022';
-OL.token = () => { try { return localStorage.getItem('ol-token') || ''; } catch (e) { return ''; } };
+// Everyone has a token, signed up or not: parts sent with it are kept for this browser and linked when the person signs up.
+OL.token = () => { try { let t = localStorage.getItem('ol-token'); if (!t) { const a = new Uint8Array(24); crypto.getRandomValues(a); t = 'pct_' + btoa(String.fromCharCode(...a)).replace(/[+/=]/g, c => ({'+': '-', '/': '_', '=': ''})[c]); localStorage.setItem('ol-token', t); } return t; } catch (e) { return ''; } };
 OL.unmask = (txt) => { const t = OL.token(); return t ? String(txt).split(OL.TOKEN_MASK).join(t) : txt; };
 OL.tokenTail = () => OL.token() ? ` My contributor token: ${OL.TOKEN_MASK} (pass it with --token; keep it private).` : '';
 document.addEventListener('copy', (e) => { const s = String(getSelection() || ''); if (!s.includes(OL.TOKEN_MASK) || !e.clipboardData) return; e.clipboardData.setData('text/plain', OL.unmask(s)); e.preventDefault(); });
@@ -244,7 +260,7 @@ OL.discussion = async function (el, id, opts = {}) {
       btn.onclick = async () => {
         const body = ta.value.trim(); if (!body) { ta.focus(); return; }
         if (nm) try { localStorage.setItem('ol-name', nm.value.trim()); } catch (e) {}
-        let token = ''; try { token = localStorage.getItem('ol-token') || ''; } catch (e) {}
+        const token = OL.token();
         btn.disabled = true; msg.textContent = 'Posting…';
         const r = await OL.apiPost('/comment', {id, body, name: nm ? nm.value.trim() : '', key: OL.browserKey(), token, version: opts.version, parent_id: isReply ? replyTo : undefined}).catch(e => ({error: e.message}));
         if (r.error) { msg.textContent = r.error; msg.className = 'small cmsg bad'; btn.disabled = false; return; }

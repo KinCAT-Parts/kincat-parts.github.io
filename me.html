@@ -38,7 +38,7 @@
   <div class="card" id="subs"><span class="mut">Loading…</span></div>
   <div class="card">
     <h3>Use another device or browser</h3>
-    <p class="small mut">Your private key lives in this browser. Copy it to another browser to keep the same account there. Keep it secret: anyone with it can act as you.</p>
+    <p class="small mut">Your private key lives in this browser. Copy it to another browser to use the same account there; parts already added from that browser join the account too. Keep it secret: anyone with it can act as you.</p>
     <div class="row"><button id="b-show">Show my private key</button><button id="b-use">Use a key from another browser</button></div>
     <div id="keybox" class="small" style="margin-top:10px"></div>
   </div>
@@ -64,18 +64,19 @@
       <label class="f">Name shown on your parts and comments<input type="text" id="a-name" value="${esc(acc && acc.name || '')}" placeholder="e.g. Jane Doe or your lab"></label>
       <label class="f">Email for notifications (private)<input type="email" id="a-email" value="${esc(acc && acc.email || '')}" placeholder="you@example.com"></label>
       <label class="small" style="display:flex;gap:6px;align-items:center;margin-top:10px"><input type="checkbox" id="a-notify" ${!acc || acc.notify !== false ? 'checked' : ''}> Email me when someone comments on or improves my parts, or they're verified</label>
+      ${acc ? '' : '<p class="small mut" style="margin:10px 0 0">Already added parts? They are remembered by this browser and join your account when you sign up.</p>'}
       <div class="row"><button class="pri" id="a-save">${acc ? 'Save' : 'Create my account'}</button><span class="small" id="a-msg">${msg || ''}</span></div>
       ${acc && t ? `<div style="margin-top:16px"><b class="small">Your contributor token</b>
         <p class="small mut" style="margin:2px 0 6px">The prompts on this site now include it automatically, so parts your AI builds (in any chat or sandbox) are linked to you. It can only submit and update your parts.</p>
-        <div class="tok">${esc(t)}</div>
+        <div class="tok">${esc(OL.TOKEN_MASK)}</div>
         <div class="row"><button id="a-copyp" class="on">Copy a prompt with my token</button><button id="a-rotate" class="ghost">Make a new token</button></div></div>`
       : acc ? `<div class="row"><span class="small mut">This browser doesn't have your token.</span><button id="a-rotate">Get a token</button></div>` : ''}`;
     $('a-save').onclick = async () => {
       $('a-msg').textContent = 'Saving…';
       try {
-        const r = await post('/account', {key: key(), name: $('a-name').value, email: $('a-email').value, notify: $('a-notify').checked});
-        acc = r.account; if (r.token) LS.set('ol-token', r.token);
-        renderAcct('<span class="ok">Saved.</span>');
+        const r = await post('/account', {key: key(), token: OL.token(), name: $('a-name').value, email: $('a-email').value, notify: $('a-notify').checked});
+        acc = r.account; if (r.token) LS.set('ol-token', r.token); LS.set('ol-signed', '1');
+        renderAcct('<span class="ok">Saved. Parts you added from this browser are linked to your account.</span>'); loadSubs();
       } catch (e) { $('a-msg').innerHTML = `<span class="bad">${esc(e.message)}</span>`; }
     };
     const rot = $('a-rotate'); if (rot) rot.onclick = async () => { if (t && !confirm('Make a new token? Prompts already pasted into AIs with the old token will stop linking parts to you.')) return; const r = await post('/account', {key: key(), rotate: true}); acc = r.account; if (r.token) LS.set('ol-token', r.token); renderAcct('<span class="ok">New token ready.</span>'); };
@@ -86,7 +87,7 @@
   const when = (t) => { try { return new Date(t).toLocaleString(undefined, {month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'}); } catch (e) { return ''; } };
   async function loadSubs() {
     try {
-      const d = await post('/mine', {key: key(), token: LS.get('ol-token') || ''});
+      const d = await post('/mine', {key: key(), token: OL.token()});
       const subs = d.submissions || [];
       $('subs').innerHTML = subs.length ? subs.map((s) => {
         const vs = s.versions || [], lv = vs[vs.length - 1] || {};
@@ -104,9 +105,22 @@
     } catch (e) { $('subs').innerHTML = `<span class="bad">Couldn't load: ${esc(e.message)}</span>`; }
   }
   $('b-show').onclick = () => { $('keybox').innerHTML = `<div class="tok">${esc(key())}</div><div class="row"><button id="k-copy">Copy</button></div>`; $('k-copy').onclick = (e) => OL.copyText(key(), e.target); };
-  $('b-use').onclick = () => { const k = prompt('Paste the private key (plk_…) from your other browser:'); if (k && /^plk_[A-Za-z0-9_-]{20,}$/.test(k.trim())) { LS.set('ol-key', k.trim()); try { localStorage.removeItem('ol-token'); } catch (e) {} location.reload(); } else if (k) alert('That does not look like a private key.'); };
+  $('b-use').onclick = async () => {
+    const k = (prompt('Paste the private key (plk_…) from your other browser:') || '').trim(), old = key();
+    if (!k) return;
+    if (!/^plk_[A-Za-z0-9_-]{20,}$/.test(k)) return alert('That does not look like a private key.');
+    if (acc && k !== old && !confirm('This browser is signed in to another account. Switch to the one you pasted? Copy this browser\'s key first if you still need it.')) return;
+    try {
+      const r = await post('/account', {key: k, token: acc ? '' : OL.token(), link_key: acc ? '' : old});
+      if (!r.account) return alert('No account uses that key yet. Sign up on the other browser first.');
+      LS.set('ol-key', k); LS.set('ol-signed', '1');
+      if (acc) try { localStorage.removeItem('ol-token'); } catch (e) {}
+      if (r.token) LS.set('ol-token', r.token);
+      location.reload();
+    } catch (e) { alert(e.message); }
+  };
 
-  post('/account', {key: key()}).then((r) => { acc = r.account; renderAcct(); }).catch(() => renderAcct());
+  post('/account', {key: key(), token: OL.token()}).then((r) => { acc = r.account; if (r.token) LS.set('ol-token', r.token); if (acc) LS.set('ol-signed', '1'); renderAcct(); }).catch(() => renderAcct());
   loadSubs();
 })();
 </script>

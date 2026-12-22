@@ -310,7 +310,7 @@
         ${pick ? '' : `<div class="formgrid" style="margin-top:10px"><label for="c-url">Which part?</label><input type="text" id="c-url" placeholder="name, part number, manufacturer or link" value="${esc(state.cUrl)}">
           <label for="c-why">What's it for?</label><input type="text" id="c-why" maxlength="300" placeholder="optional: what are you making? Shown on the part's page" value="${esc(state.cWhy || '')}"></div>`}
         ${OL.codeBlock('Prompt for your AI agent', promptFor(state.cUrl), 'c-prompt')}
-        <p class="small mut" style="margin:8px 0 0">Part of a university research study. What your agent submits (the part, its notes and what it's for) is public. Your chat with your own agent stays with you. No account needed; <a href="me.html">signing up</a> keeps your parts together and tells you about comments.</p>
+        <p class="small mut" style="margin:8px 0 0">Part of a university research study. What your agent submits (the part, its notes and what it's for) is public. Your chat with your own agent stays with you. No account needed: the prompt carries a private token, so if you <a href="me.html">sign up</a> later, your parts are linked to you.</p>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
           <a class="btn" href="contribute.md" target="_blank">What the agent reads</a>
           <a class="btn" href="upload.html">Upload a zip from your chat</a>
