@@ -209,9 +209,16 @@ OL.apiGet = (path) => { const k = OL.adminKey(); return fetch(OL.API + path, {ca
 OL.apiPost = (path, body) => { const k = OL.adminKey(); return fetch(OL.API + path, {method: 'POST', headers: Object.assign({'Content-Type': 'application/json'}, k ? {'X-Admin-Key': k} : {}), body: JSON.stringify(body)}).then(r => r.json()); };
 OL.addPrompt = (what) => `Read ${OL.LIB}/contribute.md and follow it to add this part to the library. Part: ${what || '<part name, number, manufacturer or link>'}.${OL.tokenTail()}`;
 OL.pickPrompt = () => `Read ${OL.LIB}/contribute.md and follow it. I don't have a specific part in mind: pick one the library still needs and add it.${OL.tokenTail()}`;
-OL.assemblePrompt = (plan) => {
-  const line = (r) => `- ${r.qty} × ${r.item}` + (r.ref ? ` [${r.ref}]` : '') + (r.slug ? ` (library part: ${OL.LIB}/part.html?part=${r.slug})` : r.id ? ` (community part id ${r.id})` : r.source === 'open-source' ? ' (open-source generator)' : r.source === 'stock' ? ' (stock material: model it yourself)' : ' (manufacturer part)') + (r.note ? ` — ${r.note}` : '');
-  return `Read ${OL.LIB}/assemble.md and follow it to build this assembly: ${plan.title}.\nBill of materials:\n${plan.bom.map(line).join('\n')}` + (plan.steps && plan.steps.length ? `\nBuild steps:\n${plan.steps.map((x, i) => `${i + 1}. ${x}`).join('\n')}` : '') + OL.tokenTail();
+// The person's own words lead; the chat's parts are only ideas. Their coding agent makes the design decisions.
+OL.assemblePrompt = (plan, said) => {
+  const one = (x) => String(x).replace(/\s+/g, ' ').trim();
+  const line = (r) => `- ${one(r.item)}` + (r.ref && !one(r.item).includes(r.ref) ? ` [${one(r.ref)}]` : '') + (r.slug ? ` (library part: ${OL.LIB}/part.html?part=${r.slug})` : r.id ? ` (community part id ${r.id})` : r.source === 'open-source' ? ' (open-source generator)' : r.source === 'stock' ? ' (no specific part chosen)' : ' (manufacturer part, not in the library yet)') + (r.note ? `: ${one(r.note)}` : '');
+  const words = (said || []).map(one).filter(Boolean).slice(-6), ideas = plan.bom, open = (plan.undecided || []).map(one).filter(Boolean);
+  return `Read ${OL.LIB}/assemble.md and follow it to design and build this for me: ${one(plan.title)}.\n\n`
+    + (words.length ? `What I asked for, in my words:\n${words.map((x) => `- "${x}"`).join('\n')}\n\n` : '')
+    + (open.length ? `Not decided yet: ${open.join('; ')}.\n\n` : '')
+    + (ideas.length ? `Ideas from a quick chat, not checked (replace, drop or add parts if something fits better):\n${ideas.map(line).join('\n')}\n\n` : '')
+    + 'You make the design decisions: choose the parts, types, sizes and quantities, and check that they fit and move. If a part you need isn\'t in the library, add it first, then use it.' + OL.tokenTail();
 };
 OL.improvePrompt = (id, family) => `Read ${OL.LIB}/contribute.md and follow it to improve the existing part ${family ? family + ' ' : ''}(id ${id}): fix its open comments.${OL.tokenTail()}`;
 OL.when = t => { try { return new Date(t).toLocaleDateString(undefined, {year: 'numeric', month: 'short', day: 'numeric'}); } catch (e) { return ''; } };

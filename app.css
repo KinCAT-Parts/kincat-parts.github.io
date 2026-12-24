@@ -620,3 +620,8 @@ img[data-key-white]:not(.keyed){opacity:0}
 .fbrow{display:flex;gap:8px;align-items:center;margin-top:4px}.fbrow [role=status]{flex:1}
 @media (max-width:760px){.fbbtn span{display:none}}
 @media (max-width:480px){.topbar #built{display:none}.fbdlg textarea,.fbdlg input{font-size:16px}}
+
+.rcard .addp.plain,.rcard .addp.plain:hover{background:transparent;border:1px solid var(--line);color:var(--fg);font-weight:500;filter:none}
+.aplan .apn{margin:0;padding:9px 12px;border-bottom:1px solid var(--line)}
+.aplan .apact .pri{background:linear-gradient(120deg,#6d5efc,#b45cf0);border:0;color:#fff;font-weight:600;padding:7px 13px}
+.aplan .apact .pri:hover{filter:brightness(1.08)}

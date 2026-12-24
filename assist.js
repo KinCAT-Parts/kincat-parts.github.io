@@ -112,7 +112,7 @@
   }
 
   // One result = one horizontal card with an unmistakable status badge.
-  function card(kind, x, i, k) {
+  function card(kind, x, i, k, project) {
     if (kind === 'lib') return `
       <a class="rcard lib" data-ev="${i}" data-what="${esc(x.code)}" href="part.html?part=${encodeURIComponent(x.slug)}"><span class="rspine" title="In the library, ready to download"><span>Library</span></span>
         <div class="rthumb">${x.thumb ? `<img src="data/${esc(x.thumb)}" alt="" loading="lazy">` : ''}</div>
@@ -141,7 +141,7 @@
           <div class="rtitle"><b>${esc(x.part)}</b> <span class="mut">${esc(x.name)} · ${esc(x.vendor)}</span></div>
           <p>${esc(x.why)}</p>
           <div class="rmeta">
-            <button class="btn addp" data-i="${i}" data-k="${k}">${ICON.spark} Contribute this part</button>
+            ${project ? `<button class="btn ghost addp plain" data-i="${i}" data-k="${k}">Add only this part</button>` : `<button class="btn addp" data-i="${i}" data-k="${k}">${ICON.spark} Contribute this part</button>`}
             ${x.url ? `<a class="rlink" data-ev="${i}" data-what="${esc(x.vendor + ' ' + x.part)}" href="${esc(x.url)}" target="_blank" rel="noopener" title="${x.link === 'ok' ? 'Link checked just now' : 'Manufacturer page'}">Product page ${ICON.ext}</a>` : `<a class="rlink" data-ev="${i}" data-what="${esc(x.vendor + ' ' + x.part)}" href="${esc(x.search)}" target="_blank" rel="noopener" title="The AI couldn't confirm the exact page, so this searches the maker's site">Find it on the maker's site ${ICON.ext}</a>`}
           </div></div></div>`;
   }
@@ -152,7 +152,7 @@
       <div class="small mut" style="margin-top:6px">${'Includes a private token that links the part to you. <a href="me.html">Sign up</a> any time, before or after, to see your parts and their comments in one place.'}</div></div></div>`;
   }
   function resultsHTML(d, i) {
-    const all = [...(d.library || []).map((x) => card('lib', x, i)), ...(d.community || []).map((x) => card('com', x, i)), ...(d.web || []).map((x, k) => card('web', x, i, k)), ...(d.open || []).map((x) => card('open', x, i))];
+    const all = [...(d.library || []).map((x) => card('lib', x, i)), ...(d.community || []).map((x) => card('com', x, i)), ...(d.web || []).map((x, k) => card('web', x, i, k, !!d.plan)), ...(d.open || []).map((x) => card('open', x, i))];
     if (!all.length) return d.plan ? planHTML(d.plan, i) : '';
     const nl = (d.library || []).length, nw = (d.web || []).length;
     const nc = (d.community || []).length, no = (d.open || []).length;
@@ -162,18 +162,19 @@
   const SRC = {library: 'Library', community: 'Community', manufacturer: 'Buy', 'open-source': 'Open source', stock: 'Stock'};
   function planHTML(p, i) {
     const ref = (r) => r.slug ? `<a href="part.html?part=${encodeURIComponent(r.slug)}">${esc(r.ref)}</a>` : r.id ? `<a href="c.html?id=${encodeURIComponent(r.id)}">${esc(r.ref || 'open')}</a>` : esc(r.ref || '');
-    return `<div class="aplan"><div class="aph"><b>${esc(p.title)}</b><span class="small mut">Beta · Bill of materials · ${p.bom.length} lines</span></div>
+    return `<div class="aplan"><div class="aph"><b>${esc(p.title)}</b><span class="small mut">Beta · Rough first list</span></div>
+      <p class="small mut apn">A quick starting point, not checked. Your AI agent picks the final parts and sizes, tests that they fit and move, and adds any missing part to the library.</p>
       <table class="bom"><thead><tr><th>Qty</th><th>Item</th><th>Source</th><th>Part no.</th><th>Note</th></tr></thead><tbody>
       ${p.bom.map((r) => `<tr><td class="n">${esc(r.qty)}</td><td>${esc(r.item)}</td><td><span class="src s-${esc(r.source.replace(/\W/g, ''))}">${esc(SRC[r.source] || r.source)}</span></td><td>${ref(r)}</td><td class="mut">${esc(r.note || '')}</td></tr>`).join('')}</tbody></table>
       ${p.steps && p.steps.length ? `<ol class="steps">${p.steps.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>` : ''}
-      <div class="apact"><button class="btn pri" data-build="${i}">${ICON.spark} Build this assembly with your AI agent</button><button class="btn ghost" data-csv="${i}">Download BOM (CSV)</button></div></div>`;
+      <div class="apact"><button class="btn pri" data-build="${i}">${ICON.spark} Design and build this with your AI agent</button><button class="btn ghost" data-csv="${i}">Download list (CSV)</button></div></div>`;
   }
   function csvOf(p) {
     const q = (x) => '"' + String(x == null ? '' : x).replace(/"/g, '""') + '"';
     return [['Qty', 'Item', 'Source', 'Part number', 'Note'], ...p.bom.map((r) => [r.qty, r.item, SRC[r.source] || r.source, r.ref, r.note])].map((r) => r.map(q).join(',')).join('\r\n');
   }
   function buildHTML(m, old) {
-    return `<div class="amsg bot${old ? ' old' : ''}"><div class="av">${ICON.spark}</div><div class="bcol"><div class="btext">Here's a prompt for your coding agent (Claude Code, Codex or Gemini CLI). It gathers each part from this bill of materials, models the simple stock pieces, puts everything together with working motion, and gives you a STEP file, the BOM and a picture. Edit the BOM in the prompt first if you want changes. When it's done, it can share the result on <a href="assemblies.html">Assemblies</a>.</div>
+    return `<div class="amsg bot${old ? ' old' : ''}"><div class="av">${ICON.spark}</div><div class="bcol"><div class="btext">Here's a prompt for your coding agent (Claude Code, Codex or Gemini CLI). It starts from what you asked for, designs the whole thing, picks the parts, adds any that are missing from the library, and gives you a 3D model that moves, a parts list and a picture. Add anything it should know first, like the size or the load. When it's done, it can share the result on <a href="assemblies.html">Assemblies</a>.</div>
       <div class="cblock"><div class="chead"><span>Prompt</span><button class="cpy" title="Copy">${ICON.copy}<span>Copy</span></button></div><pre><code>${esc(m.prompt || '')}</code></pre></div></div></div>`;
   }
   function feedbackHTML(m, i) {
@@ -227,7 +228,7 @@
     });
     log.querySelectorAll('[data-build]').forEach((b) => b.onclick = () => {
       const m0 = msgs[+b.dataset.build];
-      msgs.push({role: 'assistant', local: true, kind: 'build', prompt: OL.assemblePrompt(m0.data.plan)}); save(); render();
+      msgs.push({role: 'assistant', local: true, kind: 'build', prompt: OL.assemblePrompt(m0.data.plan, msgs.slice(0, +b.dataset.build).filter((m) => m.role === 'user').map((m) => m.text))}); save(); render();
       event(m0.data.id, 'build');
       requestAnimationFrame(() => { const bots = log.querySelectorAll('.amsg.bot'), lb = bots[bots.length - 1]; if (lb) lb.scrollIntoView({behavior: 'smooth', block: 'start'}); });
     });
