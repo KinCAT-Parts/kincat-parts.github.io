@@ -37,6 +37,7 @@
   const line = (l, day, q) => `<tr><td>${l}</td>${W.slice(0, 4).map(w => `<td class="n">${n(day, w)}</td>`).join('')}<td class="n">${q}</td><td class="n">${n(day, 'error')}</td></tr>`;
   root.innerHTML = `<div class="us"><div class="box wide"><table><tr><th>Day</th>${['Visits', 'Pages opened', 'Downloads', 'Prompts copied', 'AI questions', 'Errors'].map(x => `<th class="n">${x}</th>`).join('')}</tr>
     ${line('<b>Total</b>', '', d.ai.reduce((a, x) => a + x.n, 0))}${days.map(x => line(esc(x), x, ai[x] || 0)).join('')}</table></div>
+    <div class="box wide"><h2>Feedback</h2>${(d.feedback || []).map(f => `<div style="border-top:1px solid var(--line);padding:9px 0;font-size:13px"><div class="mut small">${esc(f.at.slice(0, 16).replace('T', ' '))} · ${esc(f.page)}${f.email ? ' · ' + esc(f.email) : ''}</div><div style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(f.body)}</div></div>`).join('') || '<p class="mut small">None yet.</p>'}</div>
     ${table('Where visits came from', sum(r => r.what === 'visit', r => r.detail), 'No visits yet.')}
     ${table('Pages opened', sum(r => r.what === 'view', r => r.page), 'None yet.')}
     ${table('Downloads', sum(r => r.what === 'download', r => r.detail + ' · ' + r.page), 'None yet.')}

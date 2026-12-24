@@ -609,3 +609,14 @@ img[data-key-white]:not(.keyed){opacity:0}
   body.part .cell .vp{height:320px;touch-action:pan-y}
   body.part .helpline{display:none}
 }
+
+.fbbtn{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.fbdlg{width:min(440px,calc(100vw - 32px));border:1px solid var(--line);border-radius:14px;padding:18px;background:var(--surface);color:inherit;box-sizing:border-box}
+.fbdlg::backdrop{background:rgba(0,0,0,.45)}
+.fbdlg h2{font-size:16px;margin:0 0 4px}.fbdlg p{margin:0 0 10px}
+.fbdlg textarea,.fbdlg input{display:block;width:100%;box-sizing:border-box;margin:0 0 8px;padding:9px 10px;border-radius:8px;font:inherit}
+.fbdlg textarea{resize:vertical;background:transparent;color:inherit;border:1px solid var(--line)}
+.fbdlg .pri{background:#2f62b5;border-color:#2f62b5;color:#fff}
+.fbrow{display:flex;gap:8px;align-items:center;margin-top:4px}.fbrow [role=status]{flex:1}
+@media (max-width:760px){.fbbtn span{display:none}}
+@media (max-width:480px){.topbar #built{display:none}.fbdlg textarea,.fbdlg input{font-size:16px}}

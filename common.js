@@ -288,6 +288,34 @@ OL.discussion = async function (el, id, opts = {}) {
   return D;
 };
 
+// ---------- feedback ----------
+(function () {
+  const tools = document.querySelector('.topbar .tools'), page = location.pathname.split('/').pop().replace(/\.html$/, '') || 'index';
+  if (!tools || page === 'stats' || page === 'review' || page === 'render') return;
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'fbbtn'; b.title = 'Send feedback'; b.setAttribute('aria-label', 'Send feedback');
+  b.innerHTML = '<svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><path d="M3.5 4.5h13v9H9l-3.5 3v-3h-2z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span>Feedback</span>';
+  tools.insertBefore(b, document.getElementById('b-theme') && document.getElementById('b-theme').parentElement === tools ? document.getElementById('b-theme') : null);
+  let d;
+  b.onclick = () => {
+    if (!d) {
+      d = document.createElement('dialog'); d.className = 'fbdlg';
+      d.innerHTML = `<form><h2>Send feedback</h2><p class="small mut">Something broken, confusing or missing? Only the KinCAT team sees this.</p>
+        <textarea rows="5" maxlength="3000" required aria-label="Your feedback" placeholder="What happened, or what would you change?"></textarea>
+        <input type="email" maxlength="200" aria-label="Email, optional" placeholder="Email (optional, only if you'd like a reply)">
+        <div class="fbrow"><span class="small" role="status"></span><button type="button" class="btn" data-x>Close</button><button class="btn pri">Send</button></div></form>`;
+      document.body.appendChild(d);
+      const f = d.querySelector('form'), msg = d.querySelector('[role=status]'), go = d.querySelector('.pri'), qs = new URLSearchParams(location.search), id = qs.get('id') || qs.get('part');
+      d.querySelector('[data-x]').onclick = () => d.close();
+      d.onclick = (e) => { if (e.target === d) d.close(); };
+      f.oninput = () => { msg.textContent = ''; };
+      f.onsubmit = async (e) => { e.preventDefault(); go.disabled = true; msg.textContent = 'Sending…';
+        let r; try { r = await (await fetch(OL.API + '/feedback', {method: 'POST', body: JSON.stringify({text: f.querySelector('textarea').value, email: f.querySelector('input').value, page: page + (id ? ':' + id : '')})})).json(); } catch (x) { r = {error: 'Could not send. Please try again.'}; }
+        go.disabled = false; msg.textContent = r.ok ? 'Sent. Thank you!' : r.error || 'Could not send. Please try again.'; if (r.ok) f.querySelector('textarea').value = ''; };
+    }
+    d.showModal(); d.querySelector('textarea').focus();
+  };
+})();
+
 // ---------- anonymous usage totals ----------
 // Adds 1 to a daily total for visits, page views, downloads, copied prompts and errors. No cookies, ids or IP addresses are
 // stored. Off for maintainers, automated browsers and anyone whose browser asks sites not to track (GPC / Do Not Track).
