@@ -287,6 +287,13 @@
 
     if (!glOK) g.insertAdjacentHTML('beforeend', '<div class="empty bad" style="grid-column:1/-1">WebGL is not available in this browser, so the 3D viewers cannot be shown.</div>');
 
+    // One STEP file per catalogue size (exact geometry, opens in any CAD program).
+    const stepIdx = fetch('data/step/index.json').then(r => r.ok ? r.json() : {}).catch(() => ({}));
+    const stepBar = (el, r) => stepIdx.then(ix => {
+      const S = ix[P.slug || new URLSearchParams(location.search).get('part')]; if (!el || !S || S.revision !== r.rev_id) return;
+      el.innerHTML = `<select title="Catalogue size to download" aria-label="Size">${S.sizes.map((z, i) => `<option value="${i}">${esc(z.label)}</option>`).join('')}</select> <a class="btn pri" download title="Exact geometry for SolidWorks, Fusion, Onshape, FreeCAD and others. STEP files carry no joints.">Download STEP</a>`;
+      const sel = el.querySelector('select'), a = el.querySelector('a'), set = () => { a.href = 'data/' + S.sizes[sel.value].href; }; sel.onchange = set; set();
+    });
     for (const r of P.revisions) {
       const c = document.createElement('div');
       c.className = 'cell' + (r.is_canonical ? ' latest' : '');
@@ -300,8 +307,9 @@
             ${r.is_canonical ? '&nbsp;<span class="chip tint-latest" title="Shown first: fewest motion-check warnings, then best match to the maker&rsquo;s CAD">Shown first</span>' : ''}
           </div>
           <div class="act">
+            <span data-step></span>
             <button class="ghost" data-details title="Inspect FreeCAD feature tree, Spreadsheet cells, reading & self-Q, and build.py">Details</button>
-            ${fcDl ? `<a class="btn" href="data/${esc(fcDl.href)}" download title="Download clean-room FreeCAD 1.1 file (.FCStd)">.FCStd</a>` : ''}
+            ${fcDl ? `<a class="btn" href="data/${esc(fcDl.href)}" download title="FreeCAD 1.1 file with working joints; change the size inside FreeCAD">FreeCAD</a>` : ''}
           </div>
         </div>
         <div class="meta">
@@ -338,6 +346,7 @@
             ].filter(Boolean).join(' · ')}</div>
           </div>
         </div>`;
+      stepBar(c.querySelector('[data-step]'), r);
       c.querySelector('[data-details]').onclick = () => openDrawer(r.rev_id);
       c.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => setTab(c, b.dataset.tab));
       g.appendChild(c);

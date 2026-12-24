@@ -593,3 +593,19 @@ img[data-key-white]:not(.keyed){opacity:0}
 .card h3>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .card h3>.ell{flex:1 1 0}
 .card h3>span:first-child{max-width:100%}
+/* original part pages on a phone: one scrolling column, model first */
+@media (max-width:760px){
+  body.part{height:auto;min-height:100vh;overflow:auto;display:block}
+  body.part .main{flex-direction:column}
+  body.part .right{order:1;overflow:visible;width:100%}
+  body.part .left{order:2;width:100%;max-width:none;min-width:0;resize:none;overflow:visible;border-right:0;border-top:1px solid var(--line)}
+  body.part .left #lbody{overflow-x:auto}
+  body.part .left .tabs{position:static}
+  body.part .topbar{flex-wrap:wrap;padding:8px 12px}
+  body.part .topbar .tools .seg,body.part .topbar #b-about,body.part .topbar #meta{display:none}
+  body.part .cell .hd{height:auto;min-height:32px;flex-wrap:wrap;padding:6px 8px}
+  body.part .cell .hd .ttl{flex:1 1 100%}
+  body.part .cell .hd .act{flex-wrap:wrap}
+  body.part .cell .vp{height:320px;touch-action:pan-y}
+  body.part .helpline{display:none}
+}
