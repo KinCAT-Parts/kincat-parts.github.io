@@ -287,3 +287,28 @@ OL.discussion = async function (el, id, opts = {}) {
   await load(); render();
   return D;
 };
+
+// ---------- anonymous usage totals ----------
+// Adds 1 to a daily total for visits, page views, downloads, copied prompts and errors. No cookies, ids or IP addresses are
+// stored. Off for maintainers, automated browsers and anyone whose browser asks sites not to track (GPC / Do Not Track).
+(function () {
+  const qs = new URLSearchParams(location.search), test = qs.has('api');
+  let on = test || (location.hostname === 'kincat-parts.github.io' && !navigator.webdriver && !navigator.globalPrivacyControl && navigator.doNotTrack !== '1');
+  try { if (!test && localStorage.getItem('ol-admin')) on = false; } catch (e) {}
+  const name = location.pathname.split('/').pop().replace(/\.html$/, '') || 'index';
+  if (!on || name === 'render' || name === 'stats' || name === 'review') return;
+  const page = name + (name === 'c' || name === 'part' ? ':' + (qs.get('id') || qs.get('part') || '') : '');
+  const send = (what, detail) => { try { const b = JSON.stringify({what, page, detail: detail || ''}); if (!(navigator.sendBeacon && navigator.sendBeacon(OL.API + '/track', b))) fetch(OL.API + '/track', {method: 'POST', body: b, keepalive: true}).catch(() => {}); } catch (e) {} };
+  let errs = 0;
+  const err = (m) => { if (m && errs++ < 3) send('error', String(m).replace(/\?[^\s)]*/g, '').slice(0, 150)); };
+  addEventListener('error', (e) => err(e.message)); addEventListener('unhandledrejection', (e) => err(e.reason && e.reason.message || e.reason));
+  document.addEventListener('click', (e) => {
+    const c = e.target.closest('.cpy, [data-copy]'), a = e.target.closest('a[download]');
+    if (c) send('copy', c.dataset.copy || 'chat prompt');
+    else if (a) send('download', decodeURIComponent((a.getAttribute('href') || '').split(/[?#]/)[0].split('/').pop()));
+  }, true);
+  let seen = false; try { seen = sessionStorage.getItem('ol-seen'); sessionStorage.setItem('ol-seen', '1'); } catch (e) {}
+  let from = ''; try { from = document.referrer ? new URL(document.referrer).hostname : ''; } catch (e) {}
+  if (!seen) send('visit', from || 'direct or unknown');
+  send('view');
+})();

@@ -4,7 +4,7 @@
   const slug = new URLSearchParams(location.search).get('part') || 'gn-237';
   const P = await OL.json('data/parts/' + encodeURIComponent(slug) + '/part.json');
 
-  document.title = `${P.family_code} · Open Hardware Library`;
+  document.title = `${P.family_code} · KinCAT`;
   $('title').textContent = `${P.family_code} · ${P.title.replace(P.family_code, '').replace(/^[\s—–-]+|[\s—–-]+$/g, '') || P.title}`;
   $('title').title = `${P.family_code} · ${P.title}`;
   const metaTxt = [`/${P.id}`, (P.joints_summary || []).join(', '), `${P.n_skus} ${P.n_skus === 1 ? 'size' : 'sizes'}`].filter(Boolean).join(' · ');

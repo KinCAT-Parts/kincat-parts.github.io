@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Usage · KinCAT</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="app.css">
+<style>
+.us{max-width:1080px;margin:0 auto;padding:18px 18px 80px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.us .box{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;box-shadow:var(--shadow);min-width:0}
+.us .wide{grid-column:1/-1}.us h2{font-size:15px;margin:0 0 8px}
+.us table{width:100%;border-collapse:collapse;font-size:12.5px}.us td,.us th{padding:5px 0;border-top:1px solid var(--line);text-align:left;overflow-wrap:anywhere}
+.us tr:first-child>*{border-top:0}.us .n{text-align:right;font-variant-numeric:tabular-nums;padding-left:12px;white-space:nowrap}
+.gate{max-width:520px;margin:60px auto;padding:0 18px}.gate input{width:100%;padding:8px 10px;border-radius:8px;margin:8px 0}
+@media (max-width:760px){.us{grid-template-columns:1fr}}
+</style>
+</head><body>
+<header class="topbar">
+  <a href="./" class="small" style="white-space:nowrap">&larr; All parts</a>
+  <div class="title"><h1>Usage</h1><span class="small mut ell">maintainer view · last 30 days (UTC)</span></div>
+  <div class="tools"><button id="b-theme" class="iconbtn" title="Switch color theme"></button></div>
+</header>
+<div id="root"></div>
+<script src="common.js"></script>
+<script>
+(async function () {
+  const $ = id => document.getElementById(id), esc = OL.esc, root = $('root');
+  OL.wireTheme($('b-theme'));
+  const gate = (m) => { root.innerHTML = `<div class="gate"><h2>Maintainer key</h2><p class="mut small">${m}</p><input type="password" id="k" placeholder="Maintainer key"><button class="on" id="go">Continue</button></div>`;
+    $('go').onclick = () => { try { localStorage.setItem('ol-admin', $('k').value.trim()); } catch (e) {} location.reload(); }; };
+  if (!OL.adminKey()) return gate('This page is private. The key is kept in this browser only.');
+  let d; try { d = await OL.apiGet('/stats?days=30'); } catch (e) { root.innerHTML = '<div class="gate">Could not load the numbers. Reload to try again.</div>'; return; }
+  if (!d.rows) return gate('That key was not accepted.');
+  const sum = (f, k) => { const m = new Map(); d.rows.filter(f).forEach(r => m.set(k(r), (m.get(k(r)) || 0) + r.n)); return [...m].sort((a, b) => b[1] - a[1]); };
+  const table = (t, rows, none) => `<div class="box"><h2>${t}</h2>${rows.length ? `<table>${rows.slice(0, 25).map(([k, n]) => `<tr><td>${esc(k)}</td><td class="n">${n}</td></tr>`).join('')}</table>` : `<p class="mut small">${none}</p>`}</div>`;
+  const W = ['visit', 'view', 'download', 'copy', 'error'], ai = Object.fromEntries(d.ai.map(x => [x.day, x.n]));
+  const days = [...new Set([...d.rows.map(r => r.day), ...d.ai.map(x => x.day)])].sort().reverse();
+  const n = (day, w) => d.rows.filter(r => (!day || r.day === day) && r.what === w).reduce((a, r) => a + r.n, 0);
+  const line = (l, day, q) => `<tr><td>${l}</td>${W.slice(0, 4).map(w => `<td class="n">${n(day, w)}</td>`).join('')}<td class="n">${q}</td><td class="n">${n(day, 'error')}</td></tr>`;
+  root.innerHTML = `<div class="us"><div class="box wide"><table><tr><th>Day</th>${['Visits', 'Pages opened', 'Downloads', 'Prompts copied', 'AI questions', 'Errors'].map(x => `<th class="n">${x}</th>`).join('')}</tr>
+    ${line('<b>Total</b>', '', d.ai.reduce((a, x) => a + x.n, 0))}${days.map(x => line(esc(x), x, ai[x] || 0)).join('')}</table></div>
+    ${table('Where visits came from', sum(r => r.what === 'visit', r => r.detail), 'No visits yet.')}
+    ${table('Pages opened', sum(r => r.what === 'view', r => r.page), 'None yet.')}
+    ${table('Downloads', sum(r => r.what === 'download', r => r.detail + ' · ' + r.page), 'None yet.')}
+    ${table('Prompts copied', sum(r => r.what === 'copy', r => r.detail + ' · ' + r.page), 'None yet.')}
+    <div class="wide">${table('Errors', sum(r => r.what === 'error', r => r.detail + ' · ' + r.page), 'None. Good.')}</div></div>`;
+})();
+</script>
+</body></html>
